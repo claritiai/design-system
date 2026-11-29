@@ -1,10 +1,12 @@
 'use client';
 // What a 3D view draws over itself, outside the scene: the cover while a model loads, the line of a state the view is in
-// with the action that leaves it (an isolated part, hidden elements), the quiet line of how to move around, the outline
+// with the action that leaves it (an isolated part, hidden elements), a button that shows how to move around, the outline
 // while a file is dragged over the view, and a card in the middle of it for a question about a dropped file.
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { Info } from 'lucide-react';
 import { cn } from '../shell/cn';
 import { Progress } from './progress';
+import { useDismissOnOutsideClick } from './use-dismiss-on-outside-click';
 
 /** The cover over the view while it loads: a progress bar and what is happening, or why it stopped. */
 export function ViewerLoading({ message, value, failed }: { message: ReactNode; value?: number; failed?: boolean }) {
@@ -32,12 +34,24 @@ export function ViewerState({ children, action, onAction }: { children: ReactNod
   );
 }
 
-/** Top right over the view (the toolbar pill has the bottom): how to move around and the keys, quiet, never in the way
- * of a click. Hidden on a narrow view. */
-export function ViewerHint({ children }: { children: ReactNode }) {
+/** Top right over the view (the toolbar pill has the bottom): a button that shows how to move around and the keys, in
+ * a card under it until a click elsewhere or Escape. */
+export function ViewerHint({ children, label = 'Controls' }: { children: ReactNode; label?: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismissOnOutsideClick(open, ref, () => setOpen(false));
   return (
-    <div className="pointer-events-none absolute right-3 top-3 z-10 max-w-[min(46%,420px)] rounded-tight bg-card/85 px-2 py-1 text-right text-[11.5px] text-muted-foreground max-lg:hidden">
-      {children}
+    <div ref={ref} className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1.5">
+      <button type="button" aria-label={label} aria-expanded={open} title={label} onClick={() => setOpen(o => !o)}
+        className={cn('grid size-7 place-items-center rounded-control border border-border bg-card/95 text-muted-foreground shadow-raised transition-colors hover:bg-muted hover:text-foreground',
+          open && 'bg-muted text-foreground')}>
+        <Info className="size-3.5" />
+      </button>
+      {open ? (
+        <div role="note" className="max-w-[min(80vw,340px)] rounded-control border border-border bg-card/95 px-3 py-2 text-[12px] leading-relaxed text-muted-foreground shadow-raised">
+          {children}
+        </div>
+      ) : null}
     </div>
   );
 }
