@@ -34,13 +34,17 @@ export interface GroupChoice<T extends string> {
  * elements were decided one by one the other way. `active`: the group shown in the view now. The choices are a radio
  * group named by the chip's label: arrow keys move between them, Space or Enter picks one (an arrow alone answers nothing).
  */
-export function GroupChip<T extends string>({ colour, label, title, count, open, choices, value, mixed, active, onShow, onChange }: {
-  colour: string; label: ReactNode; title?: string; count: number | string; open?: number;
-  choices?: readonly GroupChoice<T>[]; value?: T; mixed?: boolean; active?: boolean;
-  onShow?: () => void; onChange?: (value: T) => void;
+/**
+ * The choices for a whole group, as a radio group named by `labelledBy`: arrow keys move between them, Space or Enter
+ * picks one (an arrow alone answers nothing). `value`: the choice made (none yet: undefined); `mixed` marks it with a
+ * star, some of the group's elements decided one by one the other way. GroupChip and CheckRow hold one.
+ */
+export function GroupChoices<T extends string>({ choices, value, mixed, labelledBy, onChange, wide }: {
+  choices: readonly GroupChoice<T>[]; value?: T; mixed?: boolean; labelledBy: string; onChange?: (value: T) => void;
+  /** Room for longer words: each choice up to the row's width instead of a chip's. */
+  wide?: boolean;
 }) {
-  const labelId = useId();
-  const current = choices?.findIndex(c => c.value === value) ?? -1;
+  const current = choices.findIndex(c => c.value === value);
   const move = (e: KeyboardEvent<HTMLSpanElement>) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!step) return;
@@ -49,6 +53,30 @@ export function GroupChip<T extends string>({ colour, label, title, count, open,
     const at = radios.indexOf(document.activeElement as HTMLButtonElement);
     radios[(at + step + radios.length) % radios.length]?.focus();
   };
+  return (
+    <span role="radiogroup" aria-labelledby={labelledBy} onKeyDown={move}
+      className={cn('inline-flex max-w-full shrink-0 items-stretch rounded-tight border border-border/50 bg-muted p-px', wide && 'flex-wrap')}>
+      {choices.map((c, i) => {
+        const on = value === c.value;
+        return (
+          <button key={c.value} type="button" role="radio" aria-checked={on} title={c.label} onClick={() => onChange?.(c.value)}
+            tabIndex={i === (current >= 0 ? current : 0) ? 0 : -1}
+            className={cn('truncate rounded-[3px] px-1.5 py-px text-[11px] font-medium', wide ? 'max-w-full' : 'max-w-28',
+              on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+            {c.label}{on && mixed ? '*' : ''}
+          </button>
+        );
+      })}
+    </span>
+  );
+}
+
+export function GroupChip<T extends string>({ colour, label, title, count, open, choices, value, mixed, active, onShow, onChange }: {
+  colour: string; label: ReactNode; title?: string; count: number | string; open?: number;
+  choices?: readonly GroupChoice<T>[]; value?: T; mixed?: boolean; active?: boolean;
+  onShow?: () => void; onChange?: (value: T) => void;
+}) {
+  const labelId = useId();
   return (
     <span title={title}
       className={cn('inline-flex max-w-full items-center gap-1.5 rounded-control border bg-card py-0.5 pl-1.5 pr-0.5 text-[11.5px]',
@@ -61,22 +89,7 @@ export function GroupChip<T extends string>({ colour, label, title, count, open,
           {open != null && open !== count ? `${open}/${count}` : count}
         </span>
       </button>
-      {choices?.length ? (
-        <span role="radiogroup" aria-labelledby={labelId} onKeyDown={move}
-          className="inline-flex shrink-0 items-stretch rounded-tight border border-border/50 bg-muted p-px">
-          {choices.map((c, i) => {
-            const on = value === c.value;
-            return (
-              <button key={c.value} type="button" role="radio" aria-checked={on} title={c.label} onClick={() => onChange?.(c.value)}
-                tabIndex={i === (current >= 0 ? current : 0) ? 0 : -1}
-                className={cn('max-w-28 truncate rounded-[3px] px-1.5 py-px text-[11px] font-medium',
-                  on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
-                {c.label}{on && mixed ? '*' : ''}
-              </button>
-            );
-          })}
-        </span>
-      ) : null}
+      {choices?.length ? <GroupChoices choices={choices} value={value} mixed={mixed} labelledBy={labelId} onChange={onChange} /> : null}
     </span>
   );
 }
