@@ -49,6 +49,18 @@
   --basis-datasheet: #96835f;
   --basis-unknown: #dc2626;
 
+  /* coloured groups: the elements a view asks about or reports on, one hue per group (a question, a
+     result), always named in the host page (GroupStrip). Deep enough to read on the card and on brick,
+     apart from the evidence colours and from each other */
+  --group-1: #3f6e8c;
+  --group-2: #b45309;
+  --group-3: #6b5a96;
+  --group-4: #2f8a7a;
+  --group-5: #a3456b;
+  --group-6: #5f7048;
+  --group-7: #2b5fb4;
+  --group-8: #8a6438;
+
   /* the white card model: the card every solid is made of, and the card a shade down (a cut or
      sawn face, the mould a panel lies on) */
   --model-card: var(--c-surface);
@@ -124,5 +136,13 @@
   --basis-unnamed: #f0c88a;
   --basis-datasheet: #c9b795;
   --basis-unknown: #f87171;
+  --group-1: #7fb0d0;
+  --group-2: #f0a860;
+  --group-3: #af9dd6;
+  --group-4: #6fc4b2;
+  --group-5: #e08aac;
+  --group-6: #a8bd8a;
+  --group-7: #8fb4f0;
+  --group-8: #cfa06a;
   --material-edge: #a8a29e;
 }
