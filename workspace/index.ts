@@ -54,6 +54,8 @@ export { ViewerDialog, ViewerDropTarget, ViewerHint, ViewerLoading, ViewerState,
 export { Notice } from './notice';
 export { GroupChip, GroupChoices, GroupStrip, groupColour, type GroupChoice } from './group-strip';
 export { CheckGroup, CheckRow } from './check-row';
+export { MenuButton, type MenuItem } from './menu-button';
+export { SelectionPanel, type SelectionChoice } from './selection-panel';
 export { PaneHeader } from './pane-header';
 export { ListSection } from './list-section';
 export { Toast } from './toast';
