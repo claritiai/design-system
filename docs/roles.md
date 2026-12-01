@@ -35,5 +35,8 @@ with `class="dark"` on `<html>`, the 3D viewers and the Outlook add-in with `dat
   for both themes, and then named in each product that uses it.
 - Physical materials, evidence in the scene and evidence bases have their own roles in
   [`viewer.css`](../viewer.css). They are data, not brand. [`3d.md`](3d.md) covers 3D views.
+- A product's check names a status (fine, needs you, fails, out, held, not held) and the host
+  draws it in that status's role in [`viewer.css`](../viewer.css) (`--check-*`, which name the
+  status roles above). The product never writes a colour ([`3d.md`](3d.md), "A check's status").
 - A role is never renamed or removed while a product still names it. Add the new role, move
   the products over, then remove the old one.
