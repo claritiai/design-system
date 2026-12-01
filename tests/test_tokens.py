@@ -36,8 +36,9 @@ def code(name):
 
 class Layers(unittest.TestCase):
     """theme.css (Tailwind products), plugin.css (plain HTML plugins), controls.css (shared form
-    controls) and slides.css (presentations) name palette roles and hold no colour of their own."""
-    LAYERS = ("theme.css", "plugin.css", "controls.css", "slides.css")
+    controls), slides.css (presentations) and report.css (printed reports) name palette roles and hold no colour
+    of their own."""
+    LAYERS = ("theme.css", "plugin.css", "controls.css", "slides.css", "report.css")
 
     def test_name_only_roles_the_palette_declares(self):
         light, dark = build.themes(CSS)
