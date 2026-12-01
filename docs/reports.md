@@ -36,7 +36,7 @@ Helvetica's metrics, when the host loads Arimo; otherwise to Arial. Numbers are 
 | Title | `h1`, then `p.lede` | The document's name and one line on what it checks. |
 | Section | `h2` | Project, Product, Inputs, Summary, Checks in full, Notes, Basis, Disclaimer. |
 | Facts | `dl.facts` of `div > dt + dd` (`.two`, `.four` for other widths) | Labelled values: the project, the product, the inputs. |
-| Verdict | `div.verdict` (`.fail`) with `strong` and `span` | The answer, once, at the top of the summary. |
+| Verdict | `div.verdict` (`.fail`, `.warn`) with `strong` and `span` | The answer, once, at the top of the summary; `.warn` for one that is provisional or not yet checked. |
 | Badge | `span.badge` (`.pass`, `.fail`, `.warn`, none) | A check's result, a value assumed. |
 | Tag | `span.tag` | A word beside a name, such as Governing. |
 | Table | `table.table`, `tr.group`, `td.ref`, `td.num`, `td.status`, `.why` | Results by group, inputs, schedules. |
