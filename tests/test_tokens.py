@@ -72,6 +72,9 @@ class Viewer(unittest.TestCase):
                "--fail", "--fail-bg", "--fail-border")
     # the white card model: palette roles too, but a different one in each theme
     MODEL = ("--model-card", "--model-shade")
+    # a check's status (docs/3d.md, "A check's status"): the status a product names, drawn in a status role above
+    CHECK = {"--check-fine": "--pass", "--check-needs-you": "--warn", "--check-fails": "--fail",
+             "--check-out": "--viewer-muted", "--check-held": "--check-fine", "--check-not-held": "--check-needs-you"}
 
     def setUp(self):
         blocks = build.blocks((ROOT / "viewer.css").read_text(encoding="utf-8"))
@@ -100,12 +103,23 @@ class Viewer(unittest.TestCase):
                     self.assertIn(match.group(1), palette)
                     self.assertNotIn(match.group(1), ("accent", "accent-tint", "accent-line"))
 
+    def test_a_checks_status_names_a_status_role_in_both_themes(self):
+        # every status a check may name, and nothing else under --check-; each the role the docs give it, so it flips
+        # with the theme and is never a colour of its own
+        self.assertEqual({r: v for r, v in self.light.items() if r.startswith("--check-")},
+                         {r: f"var({v})" for r, v in self.CHECK.items()})
+        self.assertEqual(sorted(r for r in self.dark if r.startswith("--check-")), [])
+        docs = (ROOT / "docs" / "3d.md").read_text(encoding="utf-8")
+        for role in self.CHECK:
+            with self.subTest(role=role):
+                self.assertIn(f"| `{role.removeprefix('--check-')}` |", docs)
+
     def test_scene_roles_are_colours_and_never_the_accent(self):
         light, dark = build.themes(CSS)
         accents = {light["accent"], dark["accent"]}
         for theme in (self.light, self.dark):
             for role, value in theme.items():
-                if role in self.ALIASED or role in self.MODEL:
+                if role in self.ALIASED or role in self.MODEL or role in self.CHECK:
                     continue
                 with self.subTest(role=role):
                     self.assertRegex(value, COLOUR)

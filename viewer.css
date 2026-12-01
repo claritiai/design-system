@@ -1,7 +1,8 @@
 /* Clariti 3D palette: the colours of every Clariti 3D view. Read it after tokens.css.
 
-   - Canvas and chrome (--viewer-*) and engineering status (--pass, --warn, --fail) name the
-     palette's roles, so they flip with the theme in tokens.css and are never restated here.
+   - Canvas and chrome (--viewer-*), engineering status (--pass, --warn, --fail) and a check's
+     status (--check-*) name the palette's roles, so they flip with the theme in tokens.css and are
+     never restated here.
    - The white card model (--model-*) is the construction every view draws: one matte card,
      outlined in ink. It names the palette's roles, so it changes with the theme.
    - Grid, physical materials, evidence in the scene, evidence basis and light are the scene's
@@ -35,6 +36,18 @@
   --fail: var(--c-error-icon);
   --fail-bg: var(--c-error-bg);
   --fail-border: var(--c-error-line);
+
+  /* a check's status: the boxes and elements a product's check draws and the swatches that name them. The product
+     names the role (fine, needs-you, ...), never a colour, and the host draws it as --check-<role>: fine, nothing to
+     do; needs you, the person's word is wanted; fails, a check fails or the person said it does; out, left out of
+     what the check is about; held and not held, what a run held of a group and what it did not. A row that sorts
+     what the check found into kinds, not a status, takes a coloured group (--group-1 to --group-8) */
+  --check-fine: var(--pass);
+  --check-needs-you: var(--warn);
+  --check-fails: var(--fail);
+  --check-out: var(--viewer-muted);
+  --check-held: var(--check-fine);
+  --check-not-held: var(--check-needs-you);
 
   /* evidence basis: one muted hue per basis, so it reads as provenance, never as a second
      rating (certified by one body, by another, an assessment, a named test, guidance, a
