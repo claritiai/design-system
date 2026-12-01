@@ -114,8 +114,10 @@
   border: 1px solid var(--c-line); border-left: 4px solid var(--c-verified-icon); border-radius: var(--report-radius);
 }
 .report .verdict.fail { border-left-color: var(--c-error-icon); }
+.report .verdict.warn { border-left-color: var(--c-warn); }
 .report .verdict strong { font-size: 18px; font-weight: 700; color: var(--c-verified); }
 .report .verdict.fail strong { color: var(--c-error); }
+.report .verdict.warn strong { color: var(--c-warn); }
 .report .verdict span { color: var(--c-ink-2); }
 
 .report .badge {
