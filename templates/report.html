@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bracket check</title>
+  <!-- The report's stylesheets, in this order: the palette, the fonts, the report, the sized lockup. -->
+  <link rel="stylesheet" href="../tokens.css">
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../report.css">
+  <link rel="stylesheet" href="../dist/report-logo.css">
+  <!-- The page frame's words, on :root: the page's margins read them from there. -->
+  <style>:root { --report-title: "Bracket check B-12"; --report-date: "01/12/2026"; --report-status: "Draft for checking"; }</style>
+</head>
+<body class="report">
+  <h1>Bracket check</h1>
+  <p class="lede">A steel bracket fixed to a cast-in channel, carrying a line load at its tip.</p>
+
+  <h2>Project</h2>
+  <dl class="facts">
+    <div><dt>Designer</dt><dd>[Name]</dd></div>
+    <div><dt>Date</dt><dd>01/12/2026</dd></div>
+    <div><dt>Software</dt><dd>Clariti</dd></div>
+    <div><dt>Project</dt><dd>[Project]</dd></div>
+    <div><dt>Design</dt><dd>Bracket check B-12</dd></div>
+    <div><dt>Version</dt><dd>v3, locked</dd></div>
+  </dl>
+
+  <h2>Product</h2>
+  <dl class="facts two">
+    <div><dt>Manufacturer</dt><dd>[Manufacturer]</dd></div>
+    <div><dt>Approval</dt><dd>[ETA or DoP]</dd></div>
+  </dl>
+
+  <h2>Inputs</h2>
+  <dl class="facts">
+    <div><dt>Bracket</dt><dd>B-12, 175 mm high</dd></div>
+    <div><dt>Channel</dt><dd>C-38, M12 bolt</dd></div>
+    <div><dt>Concrete</dt><dd>C32/40, cracked</dd></div>
+    <div><dt>Load</dt><dd class="num">12.4 kN/m</dd></div>
+    <div><dt>Projection</dt><dd class="num">262.5 mm</dd></div>
+    <div><dt>Edge distance</dt><dd class="num">150 mm <span class="badge warn">Assumed</span></dd></div>
+  </dl>
+
+  <h2>Summary</h2>
+  <div class="verdict"><strong>Pass</strong><span>All 6 checks pass · governing: channel lips, 70 %</span></div>
+  <figure class="figure">
+    <svg viewBox="0 0 400 150" width="400" height="150" aria-label="A bracket on its channel">
+      <rect x="40" y="20" width="70" height="110" fill="var(--c-muted)" stroke="var(--c-line-strong)"/>
+      <path d="M110 60 h180 v24 h-150 l-30 30 z" fill="var(--c-sunken)" stroke="var(--c-ink-2)"/>
+      <line x1="290" y1="20" x2="290" y2="56" stroke="var(--c-ink)" stroke-width="2"/>
+      <text x="296" y="34" font-size="11" fill="var(--c-ink)" font-family="var(--report-mono)">12.4 kN/m</text>
+    </svg>
+    <figcaption>Section through the bracket</figcaption>
+  </figure>
+
+  <table class="table">
+    <thead><tr><th>No.</th><th>Check</th><th class="num">Utilisation</th><th class="status">Result</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="4">Tension</td></tr>
+      <tr><td class="ref">3.1</td><td>Anchor in tension</td><td class="num">52 %</td><td class="status"><span class="badge pass">Pass</span></td></tr>
+      <tr><td class="ref">3.3</td><td>Channel lips<span class="tag">Governing</span></td><td class="num">70 %</td><td class="status"><span class="badge pass">Pass</span></td></tr>
+      <tr><td class="ref">3.8</td><td>Concrete splitting<span class="why">No splitting check: the member is wide enough.</span></td><td class="num">–</td><td class="status"><span class="badge">Not applicable</span></td></tr>
+      <tr class="group"><td colspan="4">Shear</td></tr>
+      <tr><td class="ref">4.1</td><td>Bolt in shear</td><td class="num">104 %</td><td class="status"><span class="badge fail">Fail</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Checks in full</h2>
+  <article class="check">
+    <header><h3>3.3 Channel lips</h3><span class="num">70 %</span><span class="badge pass">Pass</span></header>
+    <div class="body">
+      <div class="rule"><span class="label">Rule</span><div class="formula">N<sub>Ed</sub> ≤ N<sub>Rd,s,l</sub> = N<sub>Rk,s,l</sub> / γ<sub>Ms,l</sub></div></div>
+      <dl class="values">
+        <dt>Tension on the lips N<sub>Ed</sub></dt><dd>7.92 kN</dd>
+        <dt>Characteristic resistance N<sub>Rk,s,l</sub></dt><dd>20.0 kN</dd>
+        <dt>Partial factor γ<sub>Ms,l</sub></dt><dd>1.80</dd>
+      </dl>
+      <div class="formula">η = 7.92 / (20.0 / 1.80) = 0.70</div>
+    </div>
+  </article>
+  <article class="check">
+    <header><h3>4.1 Bolt in shear</h3><span class="num">104 %</span><span class="badge fail">Fail</span></header>
+    <div class="body">
+      <div class="formula">η = V<sub>Ed</sub> / V<sub>Rd,s</sub> = 15.6 / 15.0 = 1.04</div>
+      <p class="callout warn">A larger bolt or a second bracket brings it under 100 %.</p>
+    </div>
+  </article>
+
+  <h2>Notes</h2>
+  <ol class="notes">
+    <li>Values marked Assumed were not stated; the check takes them as shown.</li>
+    <li>The concrete around the channel is checked as cracked.</li>
+  </ol>
+
+  <h2>Basis</h2>
+  <p class="basis">Checked by [engine] [version] (SSOT revision [revision]).</p>
+  <p class="digest">Data revision SHA-256: [digest]</p>
+
+  <h2>Disclaimer</h2>
+  <p class="disclaimer">[The product's disclaimer, as the product states it.]</p>
+</body>
+</html>

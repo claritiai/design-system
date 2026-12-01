@@ -1,0 +1,202 @@
+/* Clariti reports — the look of every document Clariti prints: a calculation report, a data sheet, a
+   design's summary (A4, portrait) and a building's calculation sheets (A3, landscape). One look, wherever the
+   document is made and whichever product makes it.
+
+   Load it after the palette and the fonts:
+       <link rel="stylesheet" href="tokens.css">
+       <link rel="stylesheet" href="fonts.css">
+       <link rel="stylesheet" href="report.css">
+       <link rel="stylesheet" href="dist/report-logo.css">
+
+   A report is <body class="report"> (or any element of that class) printed by Chromium with the page size the
+   stylesheet sets (Puppeteer: `preferCSSPageSize: true`, no header or footer template). The page frame is CSS:
+   the lockup, the document's title and its date over every page, the page count and a closing line under it,
+   from these properties of the document:
+       --report-title   the document's name, in quotes: "Column shoe check"
+       --report-date    its date, in quotes: "01/12/2026"
+       --report-status  a line in the footer's middle, in quotes, such as a draft's warning (none by default)
+       --report-foot    the footer's right-hand words ("clariti.site" by default)
+       --report-logo    the lockup, sized for the header (dist/report-logo.css sets it)
+   A sheet of a building (<body class="report sheet">) is A3 landscape. templates/report.html shows every part and
+   docs/reports.md says when to use which. Writes no colour; every colour is a --c-* role. Reports are paper: they
+   have no dark mode. dist/report.json holds the same sizes for code that draws a sheet without CSS. */
+
+:root {
+  /* The type, in CSS pixels (a pixel is 0.75 pt). */
+  --report-text: 12px;
+  --report-small: 10.5px;
+  --report-label: 8.5px;
+  --report-h1: 20px;
+  --report-h2: 11px;
+  --report-h3: 13px;
+  --report-radius: 6px;
+  /* The page: A4 portrait for a report, A3 landscape for a sheet. Margins top, right, bottom, left. */
+  --report-a4-margin: 24mm 18mm 25mm 18mm;
+  --report-a3-margin: 22mm 14mm 16mm 14mm;
+  --report-logo-height: 5mm;
+  --report-sans: 'Helvetica Neue', Helvetica, Arial, Arimo, sans-serif;
+  --report-mono: 'IBM Plex Mono', Menlo, Consolas, monospace;
+  --report-foot: "clariti.site";
+  --report-status: "";
+  --report-title: "";
+  --report-date: "";
+  --report-logo: none;
+}
+
+/* ---- The page and its frame ---- */
+
+@page {
+  size: A4;
+  margin: 24mm 18mm 25mm 18mm;
+  @top-left { content: var(--report-logo); vertical-align: bottom; padding-bottom: 4mm; border-bottom: 1px solid var(--c-line); }
+  @top-center {
+    content: var(--report-title); vertical-align: bottom; padding-bottom: 4.6mm; border-bottom: 1px solid var(--c-line);
+    font: 500 10px var(--report-sans); color: var(--c-ink);
+  }
+  @top-right {
+    content: var(--report-date); vertical-align: bottom; padding-bottom: 4.6mm; border-bottom: 1px solid var(--c-line);
+    font: 9px var(--report-sans); color: var(--c-ink-3);
+  }
+  @bottom-left { content: "Page " counter(page) " of " counter(pages); font: 9px var(--report-sans); color: var(--c-ink-2); }
+  @bottom-center { content: var(--report-status); font: italic 9px var(--report-sans); color: var(--c-ink-2); }
+  @bottom-right { content: var(--report-foot); font: 9px var(--report-sans); color: var(--c-ink-2); }
+}
+@page sheet { size: A3 landscape; margin: 22mm 14mm 16mm 14mm; }
+.report.sheet { page: sheet; }
+
+.report {
+  margin: 0;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-family: var(--report-sans);
+  font-size: var(--report-text);
+  line-height: 1.5;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.report *, .report *::before, .report *::after { box-sizing: border-box; }
+:where(.report) :where(h1, h2, h3, h4, p, ol, ul, dl, dd, figure, table) { margin: 0; }
+/* On screen the page reads as paper: one column at the printed width. */
+@media screen { .report { max-width: 174mm; margin: 24px auto; } .report.sheet { max-width: 392mm; } }
+
+/* ---- Type: a grotesque for words, the mono for numbers ---- */
+
+.report h1 { font-size: var(--report-h1); font-weight: 600; line-height: 1.25; }
+.report .lede { margin-top: 2px; font-size: var(--report-small); color: var(--c-ink-2); }
+.report h2 {
+  margin: 18px 0 8px;
+  font-size: var(--report-h2); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c-ink-3);
+}
+.report h3 { margin: 12px 0 6px; font-size: var(--report-h3); font-weight: 600; }
+.report p + p { margin-top: 6px; }
+.report .num, .report .mono { font-family: var(--report-mono); font-variant-numeric: tabular-nums; }
+.report .muted { color: var(--c-ink-2); }
+.report .small { font-size: var(--report-small); }
+
+/* ---- Facts: a document's labelled values in a grid (the project, the product, the inputs) ---- */
+
+.report .facts {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  background: var(--c-line); border: 1px solid var(--c-line); border-radius: var(--report-radius); overflow: hidden;
+}
+.report .facts.two { grid-template-columns: repeat(2, 1fr); }
+.report .facts.four { grid-template-columns: repeat(4, 1fr); }
+.report .facts > div { background: var(--c-surface); padding: 7px 10px; }
+.report .facts dt {
+  font-size: var(--report-label); font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--c-ink-3);
+}
+.report .facts dd { margin-top: 1px; font-weight: 500; line-height: 1.35; }
+
+/* ---- The verdict, and the status of a check ---- */
+
+.report .verdict {
+  display: flex; align-items: baseline; gap: 12px; padding: 10px 14px;
+  border: 1px solid var(--c-line); border-left: 4px solid var(--c-verified-icon); border-radius: var(--report-radius);
+}
+.report .verdict.fail { border-left-color: var(--c-error-icon); }
+.report .verdict strong { font-size: 18px; font-weight: 700; color: var(--c-verified); }
+.report .verdict.fail strong { color: var(--c-error); }
+.report .verdict span { color: var(--c-ink-2); }
+
+.report .badge {
+  display: inline-block; padding: 1px 7px; border: 1px solid var(--c-line); border-radius: 999px; white-space: nowrap;
+  font-size: 9.5px; font-weight: 600; line-height: 1.5; color: var(--c-ink-2); background: var(--c-sunken);
+}
+.report .badge.pass { color: var(--c-verified); background: var(--c-verified-bg); border-color: var(--c-verified-line); }
+.report .badge.fail { color: var(--c-error); background: var(--c-error-bg); border-color: var(--c-error-line); }
+.report .badge.warn { color: var(--c-warn); background: var(--c-warn-bg); border-color: var(--c-warn-line); }
+.report .tag {
+  margin-left: 6px; font-size: var(--report-label); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--c-ink-2);
+}
+
+/* ---- Tables: results, inputs, schedules ---- */
+
+.report table.table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+  border: 1px solid var(--c-line); border-radius: var(--report-radius); overflow: hidden;
+}
+.report .table th {
+  padding: 6px 10px; text-align: left; background: var(--c-sunken); border-bottom: 1px solid var(--c-line);
+  font-family: var(--report-sans); font-size: var(--report-label); font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--c-ink-3);
+}
+.report .table td { padding: 6px 10px; border-bottom: 1px solid var(--c-line); vertical-align: top; }
+.report .table tr:last-child td { border-bottom: 0; }
+.report .table .group td { background: var(--c-sunken); font-weight: 600; }
+.report .table .num { text-align: right; }
+.report .table td.num { font-size: 11px; }
+.report .table td.status, .report .table th.status { width: 1%; text-align: right; }
+.report .table td.ref { width: 1%; white-space: nowrap; font-family: var(--report-mono); font-size: 11px; color: var(--c-ink-2); }
+.report .table .why { display: block; font-size: var(--report-small); color: var(--c-ink-2); }
+
+/* ---- A check worked out: its card, the rule it applies, its formulas ---- */
+
+.report .check { border: 1px solid var(--c-line); border-radius: var(--report-radius); }
+.report .check + .check { margin-top: 10px; }
+.report .check > header {
+  display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--c-sunken);
+  border-bottom: 1px solid var(--c-line); border-radius: var(--report-radius) var(--report-radius) 0 0;
+}
+.report .check > header h3 { margin: 0; flex: 1; font-size: 12.5px; }
+.report .check > header .num { color: var(--c-ink-2); }
+.report .check > .body { padding: 8px 12px 10px; }
+.report .rule {
+  margin: 4px 0 8px; padding: 6px 10px; background: var(--c-sunken); border-left: 2px solid var(--c-line-strong);
+}
+.report .rule > .label, .report .figure figcaption, .report .label {
+  display: block; font-size: var(--report-label); font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--c-ink-3);
+}
+.report .formula { padding: 2px 0; text-align: left; overflow-wrap: anywhere; }
+.report .formula .katex-display { margin: .15em 0; text-align: left; }
+.report .formula .katex-display > .katex { text-align: left; }
+.report .values { display: grid; grid-template-columns: 1fr auto; gap: 1px 16px; font-size: 11.5px; }
+.report .values dd { margin: 0; text-align: right; font-family: var(--report-mono); font-variant-numeric: tabular-nums; }
+
+/* ---- Figures: the 3D picture, a drawing, a diagram ---- */
+
+.report .figure { border: 1px solid var(--c-line); border-radius: var(--report-radius); padding: 10px; text-align: center; }
+.report .figure img, .report .figure svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.report .figure figcaption { margin-top: 6px; }
+.report .figures { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+/* ---- Notes, callouts, the closing blocks ---- */
+
+.report .notes { padding-left: 16px; font-size: var(--report-small); color: var(--c-ink-2); }
+.report .notes li + li { margin-top: 2px; }
+.report .callout { padding: 6px 10px; border: 1px solid var(--c-line); border-radius: var(--report-radius); font-size: var(--report-small); }
+.report .callout.warn { background: var(--c-warn-bg); border-color: var(--c-warn-line); }
+.report .callout.note { background: var(--c-sunken); }
+.report .basis { font-size: var(--report-small); color: var(--c-ink-2); }
+.report .digest { font-family: var(--report-mono); font-size: 9px; color: var(--c-ink-2); overflow-wrap: anywhere; }
+.report .disclaimer { padding: 10px 12px; border: 1px solid var(--c-line); border-radius: var(--report-radius); font-size: 10px; line-height: 1.6; color: var(--c-ink-2); }
+
+/* ---- Rhythm and print: a block follows a block with one gap; nothing small splits over a page ---- */
+
+.report > * + *, .report section > * + * { margin-top: 10px; }
+.report > h2, .report section > h2 { margin-top: 18px; }
+@media print {
+  .report h1, .report h2, .report h3, .report .check > header, .report .rule > .label, .report .table tr.group { break-after: avoid; }
+  .report .facts, .report .verdict, .report .figure, .report .rule, .report .formula, .report tr, .report .callout,
+  .report .keep { break-inside: avoid; }
+  .report thead { display: table-header-group; }
+  .report p { orphans: 3; widows: 3; }
+}

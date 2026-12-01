@@ -1,8 +1,8 @@
 {
   "name": "@clariti/design-system",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "private": true,
-  "description": "Clariti's colour palette, Tailwind theme, form controls, 3D palette, the shared 3D look (viewer-theme), plugin base, slides, brand assets, the app shell (sidebar, top bar, chat frame, chat panel and chat parts) and the design workspace (the viewer with its Parameters and Results pane, the parts those panes are built from and the SVG parts of a drawing in the viewer).",
+  "description": "Clariti's colour palette, Tailwind theme, form controls, 3D palette, the shared 3D look (viewer-theme), plugin base, slides, printed reports, brand assets, the app shell (sidebar, top bar, chat frame, chat panel and chat parts) and the design workspace (the viewer with its Parameters and Results pane, the parts those panes are built from and the SVG parts of a drawing in the viewer).",
   "license": "UNLICENSED",
   "repository": "github:claritiai/design-system",
   "files": [
@@ -12,6 +12,7 @@
     "viewer.css",
     "plugin.css",
     "slides.css",
+    "report.css",
     "fonts.css",
     "fonts/",
     "brand/",
