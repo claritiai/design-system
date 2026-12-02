@@ -50,6 +50,8 @@ export { ToggleRow } from './toggle-row';
 export { ItemRow } from './item-row';
 export { FileDrop } from './file-drop';
 export { RecordRow } from './record-row';
+export { RecordLine } from './record-line';
+export { NameEdit } from './name-edit';
 export { ViewerDialog, ViewerDropTarget, ViewerHint, ViewerLoading, ViewerState, ViewerStates } from './viewer-overlays';
 export { Notice } from './notice';
 export { GroupChip, GroupChoices, GroupStrip, groupColour, type GroupChoice } from './group-strip';
