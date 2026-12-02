@@ -56,6 +56,8 @@ export { GroupChip, GroupChoices, GroupStrip, groupColour, type GroupChoice } fr
 export { CheckGroup, CheckRow } from './check-row';
 export { MenuButton, type MenuItem } from './menu-button';
 export { SelectionPanel, type SelectionChoice } from './selection-panel';
+export { ViewerSelectionCard, placeCard, type ViewerRect } from './selection-card';
+export { DesignRow, PartChip } from './design-list';
 export { PaneHeader } from './pane-header';
 export { ListSection } from './list-section';
 export { Toast } from './toast';
