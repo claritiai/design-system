@@ -1,0 +1,49 @@
+'use client';
+// A name a person may change where it stands (a folder's, a record's, the page's title): the words, and a pencil that
+// turns them into a field. Enter or leaving the field keeps the new name, Escape keeps the old one, and an unchanged or
+// empty name changes nothing. The app says how large the words are (`className`); the field takes the same size.
+import { Pencil } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { cn } from '../shell/cn';
+
+export function NameEdit({ name, onRename, label = 'Rename', after, className }: {
+  name: string;
+  /** Given, the pencil shows (on hover, and always to the keyboard); without it the name is plain words. */
+  onRename?: (name: string) => void;
+  /** What the pencil and the field are called to a screen reader ("Rename the project"). */
+  label?: string;
+  /** Beside the name, after the pencil: a quiet fact (its revision, say). */
+  after?: ReactNode;
+  className?: string;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (draft != null) input.current?.select(); }, [draft != null]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const save = () => {
+    const next = draft?.replace(/\s+/g, ' ').trim();
+    if (next && next !== name) onRename?.(next);
+    setDraft(null);
+  };
+  const keys = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') { e.preventDefault(); save(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDraft(null); }
+  };
+  if (draft != null) {
+    return (
+      <input ref={input} aria-label={label} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={keys} onBlur={save}
+        className={cn('h-7 w-full min-w-0 max-w-md rounded-tight border border-border bg-card px-1.5 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50', className)} />
+    );
+  }
+  return (
+    <span className={cn('group/name inline-flex min-w-0 max-w-full items-center gap-1', className)}>
+      <span className="min-w-0 truncate">{name}</span>
+      {onRename ? (
+        <button type="button" aria-label={label} title="Rename" onClick={() => setDraft(name)}
+          className="grid size-6 shrink-0 place-items-center rounded-tight text-muted-foreground opacity-0 hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/name:opacity-100 [@media(hover:none)]:opacity-100">
+          <Pencil className="size-3" />
+        </button>
+      ) : null}
+      {after ? <span className="shrink-0 text-[12px] font-normal text-muted-foreground">{after}</span> : null}
+    </span>
+  );
+}
