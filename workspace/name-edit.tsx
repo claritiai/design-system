@@ -12,7 +12,7 @@ export function NameEdit({ name, onRename, label = 'Rename', after, className }:
   onRename?: (name: string) => void;
   /** What the pencil and the field are called to a screen reader ("Rename the project"). */
   label?: string;
-  /** Beside the name, after the pencil: a quiet fact (its revision, say). */
+  /** Right after the name: a quiet fact (its revision, say). */
   after?: ReactNode;
   className?: string;
 }) {
@@ -35,15 +35,16 @@ export function NameEdit({ name, onRename, label = 'Rename', after, className }:
     );
   }
   return (
-    <span className={cn('group/name inline-flex min-w-0 max-w-full items-center gap-1', className)}>
+    <span className={cn('group/name inline-flex min-w-0 max-w-full items-center gap-1.5', className)}>
       <span className="min-w-0 truncate">{name}</span>
+      {after ? <span className="shrink-0 text-[12px] font-normal text-muted-foreground">{after}</span> : null}
       {onRename ? (
+        // no room taken until the name is hovered or the pencil has focus, so nothing after the name moves away from it
         <button type="button" aria-label={label} title="Rename" onClick={() => setDraft(name)}
-          className="grid size-6 shrink-0 place-items-center rounded-tight text-muted-foreground opacity-0 hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/name:opacity-100 [@media(hover:none)]:opacity-100">
+          className="-ml-1.5 grid h-6 w-0 shrink-0 place-items-center overflow-hidden rounded-tight text-muted-foreground opacity-0 hover:bg-muted hover:text-foreground focus-visible:ml-0 focus-visible:w-6 focus-visible:opacity-100 group-hover/name:ml-0 group-hover/name:w-6 group-hover/name:opacity-100 [@media(hover:none)]:ml-0 [@media(hover:none)]:w-6 [@media(hover:none)]:opacity-100">
           <Pencil className="size-3" />
         </button>
       ) : null}
-      {after ? <span className="shrink-0 text-[12px] font-normal text-muted-foreground">{after}</span> : null}
     </span>
   );
 }
