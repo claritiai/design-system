@@ -104,7 +104,7 @@ function box(w, h, d, at, material, parent, edges = true) {
   m.position.copy(at); parent.add(m); return m;
 }
 /** A label: the loads first, then dimensions and names (see the design system's declutter). */
-const pin = labelMaker([[/selected/, 5], [/load/, 4], [/dim/, 3], [/name/, 3]]);
+const pin = labelMaker([[/selected/, 5], [/load/, 4], [/dim/, 3], [/name/, 3], [/fixture/, 2]]);
 function tag(html, at, cls = 'tag', parent = dyn) { return pin(parent, html, at, cls); }
 function dimLine(a, b, text, tickDir, cls, parent = dyn) {
   dimPart(parent, a, b, { text, tickDir, tick: k() * 0.8, material: mats.dim, cls, tag: (into, h, at, c) => tag(h, at, c, into) });
@@ -485,15 +485,23 @@ function renderLens() {
   lensPart({ renderer, scene, lensCam, frameEl: lensFrame, target: frame.localToWorld(W(p.x, p.y, -depth * 0.45)),
     dir: camera.position.clone().sub(controls.target), reach: Math.max(depth * 1.6, k() * 6), distance: 2.6, background: color('viewer-panel') });
 }
-/** A prop's name is long and sits beside the prop, which can run near the picture's edge in a narrow frame: it is
- *  moved back inside the picture. */
+/** A prop's name is long and sits beside the prop, among the loads and dimensions at the product in a small frame: it
+ *  is moved back inside the picture, then down past a label it would sit on, so declutter does not hide it. */
 function keepFixtureInView() {
-  for (const el of labels.domElement.querySelectorAll('.tag.fixture')) {
-    el.style.marginLeft = '';
-    const r = el.getBoundingClientRect(), pad = 8;
-    const shift = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
-    if (shift) el.style.marginLeft = `${shift}px`;
+  const el = labels.domElement.querySelector('.tag.fixture');
+  if (!el) return;
+  el.style.marginLeft = ''; el.style.marginTop = '';
+  const r = el.getBoundingClientRect(), pad = 8;
+  const dx = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
+  const others = [...labels.domElement.querySelectorAll('.tag.load, .tag.dim, .tag.name')].map(o => o.getBoundingClientRect());
+  let dy = 0;
+  for (let i = 0; i < 4; i++) {
+    const hit = others.find(q => r.left + dx < q.right + 3 && r.right + dx > q.left - 3 && r.top + dy < q.bottom + 2 && r.bottom + dy > q.top - 2);
+    if (!hit) break;
+    dy = hit.bottom + 4 - r.top;
   }
+  if (dx) el.style.marginLeft = `${dx}px`;
+  if (dy && r.bottom + dy < innerHeight - pad) el.style.marginTop = `${dy}px`;
 }
 const declutter = () => { keepFixtureInView(); declutterTags(labels.domElement); };
 /** A frame with no size yet (a hidden panel) has no picture to fit: the camera is fitted once it has one. */
