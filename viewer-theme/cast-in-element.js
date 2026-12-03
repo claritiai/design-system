@@ -25,7 +25,7 @@ import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 
 const PRESETS = {
   flat: { '3/4': [0.75, 0.95, 1], Plan: [0, 1, 0.004], Low: [0.55, 0.28, 1] },
-  upright: { '3/4': [0.75, 0.42, 1], Front: [0, 0.03, 1], Side: [1, 0.12, 0.03] },
+  upright: { '3/4': [1, 0.38, 0.8], Front: [0, 0.03, 1], Side: [1, 0.12, 0.03] },
 };
 const orientation = () => (S?.orientation === 'upright' ? 'upright' : 'flat');
 const ZONE_ROLE = { red: 'c-error-icon', amber: 'c-notcov-line', green: 'c-verified-icon' };
@@ -221,6 +221,19 @@ function buildDynamic() {
     strut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
     strut.position.copy(W(fx.at[0], fx.at[1], 0)).add(dir.clone().multiplyScalar(fx.length_mm / 2 + r));
     strut.renderOrder = 2; dyn.add(strut);
+    const end = W(fx.at[0], fx.at[1], 0).add(dir.clone().multiplyScalar(fx.length_mm + r));
+    // Its foot: a base plate lying on the floor the element stands on (the level of its −y edge).
+    if (fx.foot) {
+      const t = r * 0.5, floor = W(fx.at[0], E().y0, 0).y;
+      box(r * 7, t, r * 7, new THREE.Vector3(end.x, floor + t / 2, end.z), mats.plate, dyn).renderOrder = 2;
+    }
+    // Its name, beside it halfway along on the side away from the camera's 3/4 view (presetDir), clear of the loads at
+    // the product and the dimensions on the face.
+    if (fx.text) {
+      const away = S.loads.find(l => l.kind === 'shear' && l.dir)?.dir[0] < 0 ? 1 : -1;
+      const at = W(fx.at[0], fx.at[1], 0).lerp(end, 0.5).add(new THREE.Vector3(away * R * 5, 0, 0));
+      tag(esc(fx.text), at, 'tag fixture').center.set(away < 0 ? 1 : 0, 0.5);
+    }
   }
   // each socket's concrete cone: its apex at the embedment, its reach on the face, cut where the element ends
   if (S.cones?.length) {
@@ -312,6 +325,9 @@ function buildDynamic() {
 function framePoints() {
   const { x0, x1, y0, y1, thickness_mm: T } = E(), pts = [];
   for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [-T, plateT() + k() * 22]) pts.push(frame.localToWorld(W(x, y, z)));
+  // A prop's foot shows with the element.
+  const fx = S.fixture;
+  if (fx?.kind === 'prop') pts.push(frame.localToWorld(W(fx.at[0], fx.at[1], 0).add(new THREE.Vector3(...fx.dir).normalize().multiplyScalar(fx.length_mm))));
   return pts;
 }
 const spread = (cam, pts) => spreadPart(cam, pts, lensRoom());

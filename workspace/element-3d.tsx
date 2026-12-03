@@ -30,9 +30,11 @@ export interface Element3dScene {
    *  the element, its reach `radius_mm` on the face, tinted by its zone. */
   cones?: { x: number; y: number; depth_mm: number; radius_mm: number; zone: 'red' | 'amber' | 'green' }[];
   /** What is fixed, drawn plainly as the engineer's part: an arm standing `reach_mm` off the plate over the face area
-   *  it covers (the loads then act at its end), or a prop from a product along `dir` (face frame, +z out of the face). */
+   *  it covers (the loads then act at its end), or a prop from a product along `dir` (face frame, +z out of the face),
+   *  named by `text` beside it; with `foot` it ends on the floor the element stands on (the level of its −y edge), on
+   *  a base plate. */
   fixture?: { kind: 'arm'; x0: number; x1: number; y0: number; y1: number; reach_mm: number }
-    | { kind: 'prop'; at: [number, number]; dir: [number, number, number]; length_mm: number } | null;
+    | { kind: 'prop'; at: [number, number]; dir: [number, number, number]; length_mm: number; text?: string; foot?: boolean } | null;
   /** Tension out of the face, a shear on the face towards `dir`, a moment as its vector along `dir` (a double-headed
    *  arrow on the face, the right-hand rule). */
   loads: { kind: 'tension' | 'shear' | 'moment'; at: [number, number]; dir?: [number, number]; text: string; assumed?: boolean }[];
