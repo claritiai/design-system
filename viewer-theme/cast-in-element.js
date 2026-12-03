@@ -227,11 +227,11 @@ function buildDynamic() {
       const t = r * 0.5, floor = W(fx.at[0], E().y0, 0).y;
       box(r * 7, t, r * 7, new THREE.Vector3(end.x, floor + t / 2, end.z), mats.plate, dyn).renderOrder = 2;
     }
-    // Its name, beside it halfway along on the side away from the camera's 3/4 view (presetDir), clear of the loads at
-    // the product and the dimensions on the face.
+    // Its name, beside it three quarters of the way down, on the side away from the camera's 3/4 view (presetDir):
+    // clear of the loads at the product and the dimensions on the face.
     if (fx.text) {
       const away = S.loads.find(l => l.kind === 'shear' && l.dir)?.dir[0] < 0 ? 1 : -1;
-      const at = W(fx.at[0], fx.at[1], 0).lerp(end, 0.5).add(new THREE.Vector3(away * R * 5, 0, 0));
+      const at = W(fx.at[0], fx.at[1], 0).lerp(end, 0.75).add(new THREE.Vector3(away * R * 5, 0, 0));
       tag(esc(fx.text), at, 'tag fixture').center.set(away < 0 ? 1 : 0, 0.5);
     }
   }
@@ -485,7 +485,17 @@ function renderLens() {
   lensPart({ renderer, scene, lensCam, frameEl: lensFrame, target: frame.localToWorld(W(p.x, p.y, -depth * 0.45)),
     dir: camera.position.clone().sub(controls.target), reach: Math.max(depth * 1.6, k() * 6), distance: 2.6, background: color('viewer-panel') });
 }
-const declutter = () => declutterTags(labels.domElement);
+/** A prop's name is long and sits beside the prop, which can run near the picture's edge in a narrow frame: it is
+ *  moved back inside the picture. */
+function keepFixtureInView() {
+  for (const el of labels.domElement.querySelectorAll('.tag.fixture')) {
+    el.style.marginLeft = '';
+    const r = el.getBoundingClientRect(), pad = 8;
+    const shift = r.left < pad ? pad - r.left : r.right > innerWidth - pad ? innerWidth - pad - r.right : 0;
+    if (shift) el.style.marginLeft = `${shift}px`;
+  }
+}
+const declutter = () => { keepFixtureInView(); declutterTags(labels.domElement); };
 /** A frame with no size yet (a hidden panel) has no picture to fit: the camera is fitted once it has one. */
 const sized = () => innerWidth > 0 && innerHeight > 0;
 function resize() {
