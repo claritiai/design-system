@@ -3,6 +3,7 @@
 import { memo } from 'react';
 import { cn } from '../shell/cn';
 import { getUtilizationColor, getUtilizationTextColor } from './utilization-colors';
+import { utilizationPercent } from './utilization-percent';
 
 interface UtilizationBarProps {
   utilization: number;
@@ -33,7 +34,7 @@ const UtilizationBarComponent = ({ utilization, showLabel, verdict, className }:
         <span
           className={`text-xs font-semibold min-w-[36px] text-right ${getUtilizationTextColor(utilization)}`}
         >
-          {Math.round(utilization)}%
+          {utilizationPercent(utilization / 100)}%
         </span>
       )}
     </div>

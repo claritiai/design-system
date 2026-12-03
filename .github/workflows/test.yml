@@ -10,5 +10,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # tests/test_version.py compares with main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # tests/test_utilization_percent.py runs workspace/utilization-percent.ts, types stripped
       - run: python3 tools/build.py --check
       - run: python3 -m unittest discover -s tests -v

@@ -4,6 +4,7 @@
 import React, { memo } from 'react';
 import { motion } from 'motion/react';
 import { getUtilizationStrokeColor } from './utilization-colors';
+import { utilizationPercent } from './utilization-percent';
 
 interface RadialGaugeProps {
   value: number;
@@ -67,7 +68,7 @@ const RadialGaugeComponent = ({ value, passed, label, size = 120 }: RadialGaugeP
           className="fill-foreground"
           style={{ fontSize: '16px', fontFamily: 'var(--font-mono)' }}
         >
-          {Math.round(value)}%
+          {utilizationPercent(value / 100)}%
         </text>
       </svg>
       <span

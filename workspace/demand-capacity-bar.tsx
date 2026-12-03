@@ -3,6 +3,7 @@
 /** The demand drawn against the capacity it is checked against, both values named above the bar, the percent on it. */
 import React, { memo } from 'react';
 import { getUtilizationColor } from './utilization-colors';
+import { utilizationPercent } from './utilization-percent';
 
 interface DemandCapacityBarProps {
   demand: { label: string; value: number; unit: string };
@@ -42,7 +43,7 @@ const DemandCapacityBarComponent = ({
         />
         {/* Utilisation */}
         <span className="absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-foreground mix-blend-difference">
-          {Math.round(utilization)}%
+          {utilizationPercent(utilization / 100)}%
         </span>
       </div>
     </div>

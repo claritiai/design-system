@@ -1,5 +1,6 @@
 /** The results summary and the Run control docked over the 3D view while the right pane is hidden. */
 import { Loader2 } from 'lucide-react';
+import { utilizationPercent } from './utilization-percent';
 
 export interface DockedResultsSummaryValue {
   allPassed: boolean;
@@ -28,7 +29,7 @@ export function DockedResultsSummary({
         Governing{' '}
         <strong className="text-foreground font-mono">
           {summary.governingRatio !== undefined
-            ? `${Math.round(summary.governingRatio * 100)}%`
+            ? `${utilizationPercent(summary.governingRatio)}%`
             : '—'}
         </strong>
       </span>

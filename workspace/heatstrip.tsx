@@ -4,6 +4,7 @@
 import React, { memo } from 'react';
 import { Tooltip, TooltipTrigger, TooltipContent } from './tooltip';
 import { getUtilizationColor } from './utilization-colors';
+import { utilizationPercent } from './utilization-percent';
 
 interface HeatstripCheck {
   id: string;
@@ -33,7 +34,7 @@ const HeatstripComponent = ({ checks, onCheckClick }: HeatstripProps) => {
               />
             </TooltipTrigger>
             <TooltipContent>
-              {check.name}: {Math.round(check.utilization)}%
+              {check.name}: {utilizationPercent(check.utilization / 100)}%
             </TooltipContent>
           </Tooltip>
         ))}
