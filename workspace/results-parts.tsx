@@ -11,6 +11,7 @@ import { cn } from '../shell/cn';
 import { Badge } from './badge';
 import { DefaultMark } from './default-mark';
 import { UtilizationBar } from './utilization-bar';
+import { utilizationRatioText } from './utilization-percent';
 
 /** A mark beside a size: the proposed one (pass) or the lightest of a family. */
 export function ResultMark({ children, tone }: { children: ReactNode; tone?: 'pass' }) {
@@ -65,7 +66,7 @@ export function ResultCard({ eyebrow, title, marks, verdict, utilisation, detail
         {utilisation !== undefined ? (
           <>
             <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-mono text-[22px] font-semibold leading-none text-foreground">{utilisation !== null ? utilisation.toFixed(2) : '—'}</span>
+              <span className="font-mono text-[22px] font-semibold leading-none text-foreground">{utilisation !== null ? utilizationRatioText(utilisation) : '—'}</span>
               <span className="text-[11px] text-muted-foreground">utilisation</span>
               {detail !== undefined && <span className="ml-auto text-[11px] text-muted-foreground">{detail}</span>}
             </div>
@@ -92,7 +93,7 @@ export function ResultChips({ chips, selected, onSelect }: { chips: readonly Res
           className={cn('inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px]',
             selected === i ? 'border-foreground/60 bg-muted text-foreground' : 'border-border text-muted-foreground hover:text-foreground')}>
           <span className="inline-block h-2 w-2 rounded-full" style={{ background: colour ?? 'var(--border)' }} />
-          {label}{value != null && <span className="font-mono">{value.toFixed(2)}</span>}
+          {label}{value != null && <span className="font-mono">{utilizationRatioText(value)}</span>}
         </button>
       ))}
     </div>
@@ -161,7 +162,7 @@ export function ResultOptions({ groups, readOnly, onPick, footer, labelClassName
               <span className={labelClassName}>{option.label}</span>
               <span className="w-[62px] shrink-0">{option.mark}</span>
               <ResultBar value={option.utilisation} />
-              <span className="w-10 shrink-0 text-right font-mono text-[11px] text-muted-foreground">{option.utilisation?.toFixed(2) ?? '—'}</span>
+              <span className="w-10 shrink-0 text-right font-mono text-[11px] text-muted-foreground">{option.utilisation != null ? utilizationRatioText(option.utilisation) : '—'}</span>
             </button>
           ))}
         </div>

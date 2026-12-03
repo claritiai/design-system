@@ -13,9 +13,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE = ROOT / "workspace"
-#: The parts that show a utilisation as a whole percent.
+#: The parts that show a utilisation as a percent or a ratio.
 PARTS = ["results-tab-panel.tsx", "docked-results.tsx", "demand-capacity-bar.tsx", "heatstrip.tsx", "radial-gauge.tsx",
-         "utilization-bar.tsx"]
+         "utilization-bar.tsx", "results-parts.tsx"]
+#: Ratio and the text it reads: as a percent to one place, as a ratio to two and to three places.
+TEXT_CASES = [
+    (0.883, "88.3", "0.88", "0.883"),
+    (0.996, "99.6", "1.00", "0.996"),
+    (0.9995, "100.0", "1.00", "1.000"),   # passes: 100.0 % and 1.00
+    (1, "100.0", "1.00", "1.000"),
+    (1 + 1e-12, "100.0", "1.00", "1.000"),
+    (1.0003, "100.1", "1.01", "1.001"),   # fails: never 100.0 % or 1.00
+    (1.003, "100.3", "1.01", "1.003"),
+    (1.202, "120.2", "1.21", "1.202"),
+]
 #: Ratio and the percent it reads.
 CASES = [
     (0, 0),
@@ -43,7 +54,8 @@ def run(script):
             raise AssertionError("node is not on the path: set it up in the workflow (actions/setup-node)")
         raise unittest.SkipTest("no node to run the function with")
     module = (WORKSPACE / "utilization-percent.ts").as_uri()
-    source = f"import {{ utilizationPercent, RATIO_NOISE }} from {json.dumps(module)};\n{script}"
+    names = "utilizationPercent, utilizationPercentText, utilizationRatioText, RATIO_NOISE"
+    source = f"import {{ {names} }} from {json.dumps(module)};\n{script}"
     out = subprocess.run([node, "--input-type=module", "-e", source], capture_output=True, text=True, cwd=ROOT)
     if out.returncode:
         raise AssertionError(out.stderr)
@@ -57,6 +69,29 @@ class UtilizationPercent(unittest.TestCase):
         for (ratio, want), percent in zip(CASES, got):
             with self.subTest(ratio=ratio):
                 self.assertEqual(percent, want)
+
+    def test_the_text_at_one_two_and_three_places(self):
+        ratios = [r for r, *_ in TEXT_CASES]
+        got = run(f"console.log(JSON.stringify({json.dumps(ratios)}.map((r) => "
+                  "[utilizationPercentText(r, 1), utilizationRatioText(r), utilizationRatioText(r, 3)])))")
+        for (ratio, *want), texts in zip(TEXT_CASES, got):
+            with self.subTest(ratio=ratio):
+                self.assertEqual(texts, want)
+
+    def test_a_shown_figure_never_reads_against_its_verdict_at_any_places(self):
+        # Every ratio from 0.99 to 1.02 in steps of 0.00001: at 0, 1 and 2 places a failing ratio reads above 100.
+        bad = run("""
+            const bad = [];
+            for (let i = 99000; i <= 102000; i++) {
+              const r = i / 100000;
+              for (const d of [0, 1, 2]) {
+                const p = Number(utilizationPercentText(r, d));
+                if ((r > 1 + RATIO_NOISE) !== p > 100) bad.push([r, d, p]);
+              }
+            }
+            console.log(JSON.stringify(bad.slice(0, 5)));
+        """)
+        self.assertEqual(bad, [])
 
     def test_a_percent_never_reads_against_its_verdict(self):
         # Every ratio from 0 to 2 in steps of 0.0001, and each one a hair either side of 1.
@@ -78,8 +113,8 @@ class UtilizationPercent(unittest.TestCase):
         for name in PARTS:
             with self.subTest(part=name):
                 text = (WORKSPACE / name).read_text(encoding="utf-8")
-                self.assertIn("utilizationPercent(", text)
-                self.assertEqual(re.findall(r"Math\.(?:round|ceil|floor)\(", text), [])
+                self.assertRegex(text, r"utilization(?:Percent|PercentText|RatioText)\(")
+                self.assertEqual(re.findall(r"Math\.(?:round|ceil|floor)\(|\.toFixed\(", text), [])
 
 
 if __name__ == "__main__":
