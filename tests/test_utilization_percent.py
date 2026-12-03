@@ -55,6 +55,9 @@ class UtilizationPercent(unittest.TestCase):
             with self.subTest(ratio=ratio):
                 self.assertEqual(percent, want)
 
+    def test_zero_reads_zero_not_minus_zero(self):
+        self.assertEqual(run("console.log(JSON.stringify(Object.is(utilizationPercent(0), 0)))"), True)
+
     def test_a_percent_never_reads_against_its_verdict(self):
         # Every ratio from 0 to 2 in steps of 0.0001, and each one a hair either side of 1.
         bad = run("""
