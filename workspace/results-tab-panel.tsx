@@ -10,10 +10,11 @@ import { CircleCheckBig, AlertTriangle } from 'lucide-react';
 import { cn } from '../shell/cn';
 import type { ResultsStat } from './stat-strip';
 import type { ResultsGroupsSummary } from './check-types';
+import { utilizationPercent } from './utilization-percent';
 
 function ratioPercent(ratio: number | undefined): string {
   if (ratio === undefined) return '—';
-  return `${Math.round(ratio * 100)}%`;
+  return `${utilizationPercent(ratio)}%`;
 }
 
 function barColor(ratio: number | undefined, passed: boolean): string {
@@ -147,7 +148,7 @@ export function ResultsTabPanel({
                   <span className="w-[64px] h-1 rounded-full bg-muted overflow-hidden shrink-0">
                     <span
                       className={cn('block h-full rounded-full', barColor(check.ratio, check.passed))}
-                      style={{ width: `${Math.min(100, Math.max(0, Math.round((check.ratio ?? 0) * 100)))}%` }}
+                      style={{ width: `${Math.min(100, Math.max(0, (check.ratio ?? 0) * 100))}%` }}
                     />
                   </span>
                 )}
