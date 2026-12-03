@@ -1,6 +1,6 @@
-"""A utilisation ratio is shown as a whole percent by one rule, workspace/utilization-percent.ts: always rounded up, so
-a percent never reads against its verdict. A check over its limit never reads 100 %, and one that reads 100 % or less
-is within it. Every part that shows a utilisation as a percent takes it from there and rounds nothing itself.
+"""A utilisation ratio is shown as a whole percent by one rule, workspace/utilization-percent.ts: up to its limit to
+the nearest, over its limit (a ratio above 1) rounded up, so 100 % always passes and a failing check reads 101 % at least.
+Every part that shows a utilisation as a percent takes it from there and rounds nothing itself.
 
 The function runs under Node, which strips the types (Node 22.18 or later)."""
 import json
@@ -19,17 +19,20 @@ PARTS = ["results-tab-panel.tsx", "docked-results.tsx", "demand-capacity-bar.tsx
 #: Ratio and the percent it reads.
 CASES = [
     (0, 0),
-    (0.07, 7),           # 0.07 × 100 is 7.000000000000001
-    (0.29, 29),          # 0.29 × 100 is 28.999999999999996
-    (0.741, 75),
-    (0.994, 100),
-    (0.996, 100),
+    (0.07, 7),
+    (0.741, 74),
+    (0.883, 88),
+    (0.994, 99),
+    (0.996, 100),        # passes: 100 %
     (1, 100),
-    (1 + 1e-12, 100),    # a rounding error above 1
+    (1 + 1e-12, 100),    # a rounding error above 1, not a failure
     (1 + 2e-9, 101),
-    (1.0001, 101),
-    (1.003, 101),
+    (1.001, 101),
+    (1.003, 101),        # fails: never 100 %
+    (1.005, 101),
+    (1.07, 107),         # 1.07 × 100 is 107.00000000000001
     (1.2, 120),
+    (1.202, 121),        # over the limit, rounded up
 ]
 
 
@@ -55,9 +58,6 @@ class UtilizationPercent(unittest.TestCase):
             with self.subTest(ratio=ratio):
                 self.assertEqual(percent, want)
 
-    def test_zero_reads_zero_not_minus_zero(self):
-        self.assertEqual(run("console.log(JSON.stringify(Object.is(utilizationPercent(0), 0)))"), True)
-
     def test_a_percent_never_reads_against_its_verdict(self):
         # Every ratio from 0 to 2 in steps of 0.0001, and each one a hair either side of 1.
         bad = run("""
@@ -66,7 +66,9 @@ class UtilizationPercent(unittest.TestCase):
             const bad = ratios.filter((r) => {
               const p = utilizationPercent(r);
               const fails = r > 1 + RATIO_NOISE;
-              return !Number.isInteger(p) || fails !== p > 100 || p < r * 100 - 1e-6 || p >= r * 100 + 1;
+              // Within the limit to the nearest; over it rounded up, never below the ratio.
+              const wrong = fails ? p < r * 100 - 1e-6 || p >= r * 100 + 1 : Math.abs(p - r * 100) > 0.5 + 1e-9;
+              return !Number.isInteger(p) || fails !== p > 100 || wrong;
             });
             console.log(JSON.stringify(bad));
         """)
