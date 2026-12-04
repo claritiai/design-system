@@ -26,7 +26,10 @@ export function TopBar({ homeHref, homeLabel = 'Clariti home', product, top, act
   tabsLabel?: string;
 }) {
   return (
-    <header className="relative z-20 shrink-0 border-b border-border bg-card">
+    // z-40: a menu dropped from the bar (MenuButton, z-30 inside it) stays over a pane that covers the page on a narrow
+    // screen (WorkspaceFrame's right pane and the shell's side panel, z-30); toasts (z-40, fixed) and tooltips and
+    // select lists (z-50) stay over it
+    <header className="relative z-40 shrink-0 border-b border-border bg-card">
       <div className="flex min-h-14 items-center gap-2.5 px-4 py-2 sm:px-6">
         <Link href={homeHref} className="flex shrink-0 items-center gap-2 text-[15px] font-semibold" aria-label={homeLabel}>
           <Image src="/brand/clariti-mark.svg" alt="" width={24} height={24} className="size-6 dark:hidden" />
