@@ -61,6 +61,7 @@ export { ViewerDialog, ViewerDropTarget, ViewerHint, ViewerLoading, ViewerState,
 export { Notice } from './notice';
 export { GroupChip, GroupChoices, GroupStrip, groupColour, type GroupChoice } from './group-strip';
 export { CheckGroup, CheckRow } from './check-row';
+export { CheckStep, CheckSummary, type CheckStepChoice, type CheckSummaryRow } from './check-steps';
 export { MenuButton, type MenuItem } from './menu-button';
 export { SelectionPanel, type SelectionChoice } from './selection-panel';
 export { ViewerSelectionBar } from './selection-bar';
