@@ -1,14 +1,16 @@
 'use client';
 // The designs a model holds, as a list the person picks one from: what a tool placed on the model (each of a run's
-// alternatives a row of its own), and the model alone. One is shown at a time. A row is a design's name with one line
-// under it (what made it and when), renamed in place with the pencil; under the row picked, its parts as chips, each
-// shown or hidden on its own (a chip never turns another on or off). A row or a chip stands out while what is selected
-// in the view belongs to it.
+// alternatives a row of its own). A model that holds several products lists them by product (ProductDesigns): each
+// product shown or hidden on its own with its check box, and one design of each shown at a time, so several products
+// are seen together. A row is a design's name with one line under it (what made it and when), renamed in place with
+// the pencil; under the row picked, its parts as chips, each shown or hidden on its own (a chip never turns another on
+// or off), then what the app says about it (`details`: what it was placed around, and a DesignNote when that is not
+// what is shown). A row or a chip stands out while what is selected in the view belongs to it.
 import { Pencil } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 
-export function DesignRow({ name, sub, checked, onPick, onRename, active, group, children, className }: {
+export function DesignRow({ name, sub, checked, onPick, onRename, active, group, children, details, className }: {
   name: string;
   /** One line under the name: what made the design and when. */
   sub?: ReactNode;
@@ -22,6 +24,8 @@ export function DesignRow({ name, sub, checked, onPick, onRename, active, group,
   group: string;
   /** The design's parts (PartChip), shown under the row while it is picked. */
   children?: ReactNode;
+  /** Lines about it under its parts while it is picked, in the caption type: what it was placed around, a DesignNote. */
+  details?: ReactNode;
   className?: string;
 }) {
   const id = useId();
@@ -57,6 +61,48 @@ export function DesignRow({ name, sub, checked, onPick, onRename, active, group,
         ) : null}
       </div>
       {checked && children ? <div className="mt-1.5 flex flex-wrap gap-1 pl-[22px]">{children}</div> : null}
+      {checked && details ? <div className="mt-1.5 flex flex-col items-stretch gap-1.5 pl-[22px] text-[11.5px] leading-snug text-muted-foreground">{details}</div> : null}
+    </div>
+  );
+}
+
+/** One product's designs in a list of several products: one line with a check box that shows or hides the product, its
+ *  name and on the right `summary` (how many designs it has; while hidden, the design it would show), then, while it is
+ *  shown, its designs (DesignRow, one picked, their `group` the product's own). Products never turn each other on or
+ *  off; the app keeps one design of each shown. */
+export function ProductDesigns({ name, shown, onShow, summary, active, children, className }: {
+  name: string;
+  shown: boolean;
+  onShow: (shown: boolean) => void;
+  summary?: ReactNode;
+  /** What is selected in the view belongs to one of its designs. */
+  active?: boolean;
+  /** Its designs, under the line while it is shown. */
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div data-active={active || undefined} className={cn('rounded-control border', shown ? 'border-border bg-card' : 'border-transparent', className)}>
+      <label className="flex cursor-pointer select-none items-center gap-2 rounded-control px-2 py-1.5 hover:bg-muted/60">
+        <input type="checkbox" checked={shown} onChange={e => onShow(e.target.checked)} className="m-0 size-3.5 shrink-0" />
+        <span className={cn('min-w-0 truncate text-[12.5px] leading-6', shown ? 'font-medium text-foreground' : 'text-muted-foreground')}>{name}</span>
+        {summary != null ? <span className="ml-auto min-w-0 truncate text-[11.5px] text-muted-foreground">{summary}</span> : null}
+      </label>
+      {shown && children ? <div className="flex flex-col gap-0.5 px-1 pb-1">{children}</div> : null}
+    </div>
+  );
+}
+
+/** Under a design picked, what needs a look before it is used or exported, in the warn roles: its title ("Not designed
+ *  together"), a line or two saying why, and the actions it leads to under them (buttons). */
+export function DesignNote({ title, children, actions, className }: {
+  title: ReactNode; children?: ReactNode; actions?: ReactNode; className?: string;
+}) {
+  return (
+    <div role="status" className={cn('flex flex-col items-start gap-1.5 rounded-control border border-status-warn-border bg-status-warn-bg px-2.5 py-2 text-[12px] leading-snug text-foreground', className)}>
+      <span className="font-medium text-status-warn">{title}</span>
+      {children}
+      {actions ? <div className="flex flex-wrap gap-1.5">{actions}</div> : null}
     </div>
   );
 }
