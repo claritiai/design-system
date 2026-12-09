@@ -65,7 +65,7 @@ export { CheckFields, CheckStep, CheckSummary, type CheckField, type CheckStepCh
 export { MenuButton, type MenuItem } from './menu-button';
 export { SelectionPanel, type SelectionChoice } from './selection-panel';
 export { ViewerSelectionBar } from './selection-bar';
-export { DesignRow, PartChip } from './design-list';
+export { DesignNote, DesignRow, PartChip, ProductDesigns } from './design-list';
 export { PaneHeader } from './pane-header';
 export { ListSection } from './list-section';
 export { Toast } from './toast';
