@@ -1,16 +1,16 @@
 'use client';
 // The designs a model holds, as a list the person picks one from: what a tool placed on the model (each of a run's
-// alternatives a row of its own). A model that holds several products lists them by product (ProductDesigns): each
-// product shown or hidden on its own with its check box, and one design of each shown at a time, so several products
-// are seen together. A row is a design's name with one line under it (what made it and when), renamed in place with
+// alternatives a row of its own). A model that holds several products lists them by product (ProductDesigns, a card per
+// product with what needs a look in its line, ProductFlag): each product shown or hidden on its own with its check box,
+// and one design of each shown at a time, so several products are seen together; a card's other designs are compact. A row is a design's name with one line under it (what made it and when), renamed in place with
 // the pencil; under the row picked, its parts as chips, each shown or hidden on its own (a chip never turns another on
 // or off), then what the app says about it (`details`: what it was placed around, and a DesignNote when that is not
 // what is shown). A row or a chip stands out while what is selected in the view belongs to it.
-import { Pencil } from 'lucide-react';
+import { ChevronRight, Pencil } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 
-export function DesignRow({ name, sub, checked, onPick, onRename, active, group, children, details, className }: {
+export function DesignRow({ name, sub, checked, onPick, onRename, active, group, children, details, compact, className }: {
   name: string;
   /** One line under the name: what made the design and when. */
   sub?: ReactNode;
@@ -26,6 +26,8 @@ export function DesignRow({ name, sub, checked, onPick, onRename, active, group,
   children?: ReactNode;
   /** Lines about it under its parts while it is picked, in the caption type: what it was placed around, a DesignNote. */
   details?: ReactNode;
+  /** Not picked, on one line: its name, and what made it and when on the right (the other designs of a product card). */
+  compact?: boolean;
   className?: string;
 }) {
   const id = useId();
@@ -48,9 +50,14 @@ export function DesignRow({ name, sub, checked, onPick, onRename, active, group,
             <input ref={input} aria-label="Name of the design" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={keys} onBlur={save}
               className="h-6 w-full rounded-tight border border-border bg-card px-1.5 text-[12.5px] font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50" />
           ) : (
-            <label htmlFor={id} className="block cursor-pointer truncate text-[12.5px] font-medium leading-6 text-foreground">{name}</label>
+            compact && !checked ? (
+              <label htmlFor={id} className="flex cursor-pointer items-baseline gap-2 leading-6">
+                <span className="min-w-[45%] flex-1 truncate text-[12.5px] text-foreground/85">{name}</span>
+                {sub ? <span className="min-w-0 shrink truncate text-right text-[11.5px] text-muted-foreground">{sub}</span> : null}
+              </label>
+            ) : <label htmlFor={id} className="block cursor-pointer truncate text-[12.5px] font-medium leading-6 text-foreground">{name}</label>
           )}
-          {sub ? <label htmlFor={id} className="block cursor-pointer truncate text-[11.5px] leading-tight text-muted-foreground">{sub}</label> : null}
+          {sub && !(compact && !checked) ? <label htmlFor={id} className="block cursor-pointer truncate text-[11.5px] leading-tight text-muted-foreground">{sub}</label> : null}
         </div>
         {onRename && draft == null ? (
           <button type="button" aria-label={`Rename ${name}`} title="Rename" onClick={() => setDraft(name)}
@@ -66,30 +73,57 @@ export function DesignRow({ name, sub, checked, onPick, onRename, active, group,
   );
 }
 
-/** One product's designs in a list of several products: one line with a check box that shows or hides the product, its
- *  name and on the right `summary` (how many designs it has; while hidden, the design it would show), then, while it is
- *  shown, its designs (DesignRow, one picked, their `group` the product's own). Products never turn each other on or
- *  off; the app keeps one design of each shown. */
-export function ProductDesigns({ name, shown, onShow, summary, active, children, className }: {
+/** One product in a list of several, as a card: a check box that shows or hides it, its name (the heading of its
+ *  designs), and on the right while it is shown what needs a look in the design shown (`flags`, ProductFlag; else
+ *  `summary`), while it is hidden the design it would show (`summary`). With `onOpenChange`, the name folds the card
+ *  (a chevron); open and shown, its designs (DesignRow, one picked, their `group` the product's own) under a rule.
+ *  Products never turn each other on or off; the app keeps one design of each shown. */
+export function ProductDesigns({ name, shown, onShow, summary, flags, open = true, onOpenChange, active, children, className }: {
   name: string;
   shown: boolean;
   onShow: (shown: boolean) => void;
   summary?: ReactNode;
+  /** What needs a look in the design shown (ProductFlag), in the card's line while it is shown. */
+  flags?: ReactNode;
+  /** Unfolded (its designs under it). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** What is selected in the view belongs to one of its designs. */
   active?: boolean;
-  /** Its designs, under the line while it is shown. */
+  /** Its designs, under the line while it is shown and open. */
   children?: ReactNode;
   className?: string;
 }) {
+  const folds = shown && !!onOpenChange;
+  const right = shown ? (flags ?? summary) : summary;
   return (
-    <div data-active={active || undefined} className={cn('rounded-control border', shown ? 'border-border bg-card' : 'border-transparent', className)}>
-      <label className="flex cursor-pointer select-none items-center gap-2 rounded-control px-2 py-1.5 hover:bg-muted/60">
-        <input type="checkbox" checked={shown} onChange={e => onShow(e.target.checked)} className="m-0 size-3.5 shrink-0" />
-        <span className={cn('min-w-0 truncate text-[12.5px] leading-6', shown ? 'font-medium text-foreground' : 'text-muted-foreground')}>{name}</span>
-        {summary != null ? <span className="ml-auto min-w-0 truncate text-[11.5px] text-muted-foreground">{summary}</span> : null}
-      </label>
-      {shown && children ? <div className="flex flex-col gap-0.5 px-1 pb-1">{children}</div> : null}
+    <div data-active={active || undefined}
+      className={cn('rounded-surface border', shown ? 'border-border bg-card' : 'border-transparent', active && 'ring-1 ring-inset ring-foreground/60', className)}>
+      <div className="flex items-center gap-2.5 px-2.5 py-2">
+        <input type="checkbox" aria-label={`Show ${name}`} checked={shown} onChange={e => onShow(e.target.checked)} className="m-0 size-3.5 shrink-0" />
+        <button type="button" disabled={!folds} aria-expanded={folds ? open : undefined} onClick={() => onOpenChange?.(!open)}
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-tight text-left enabled:cursor-pointer disabled:cursor-default">
+          <span className={cn('min-w-0 truncate text-[13.5px] leading-6', shown ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>{name}</span>
+          {right != null ? (
+            <span className={cn('ml-auto flex min-w-0 items-center gap-2.5', shown && flags ? 'shrink-0' : 'truncate text-[11.5px] text-muted-foreground')}>{right}</span>
+          ) : null}
+          {folds ? <ChevronRight aria-hidden className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', right == null && 'ml-auto', open && 'rotate-90')} /> : null}
+        </button>
+      </div>
+      {shown && open && children ? <div className="flex flex-col gap-0.5 border-t border-border px-1.5 py-1.5">{children}</div> : null}
     </div>
+  );
+}
+
+/** In a product's line, one thing of its design shown that needs a look: its swatch, its count and its words ("16
+ *  unresolved"), so a folded card still says it. */
+export function ProductFlag({ swatch, count, label }: { swatch?: string; count: ReactNode; label: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] text-muted-foreground">
+      {swatch ? <span aria-hidden className="size-2 shrink-0 rounded-full border border-border" style={{ background: swatch }} /> : null}
+      <span className="font-mono tabular-nums text-foreground">{count}</span>
+      {label}
+    </span>
   );
 }
 
