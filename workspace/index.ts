@@ -16,6 +16,7 @@ export {
 } from './select';
 export { SegmentedControl } from './segmented-control';
 export { CollapsibleSection } from './collapsible-section';
+export { PaneSection } from './pane-section';
 export { NumberField, PANEL_FIELD } from './number-field';
 export { MeasureInput } from './measure-input';
 export { ASSUMED_FIELD, DEFAULT_MARK_TEXT, DefaultMark, MarkCount, REQUIRED_FIELD, type DefaultMarkKind } from './default-mark';
