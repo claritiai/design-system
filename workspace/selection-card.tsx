@@ -22,7 +22,8 @@ const EDGE = 12, GAP = 16, TOP = 52, FOOT = 64;   // FOOT: the toolbar pill's ro
 /** Where the card goes: beside the selection if it fits, else in the top right corner. `right`: the room kept clear on
  *  the view's right (the frame's chip that brings a hidden pane back). Pure. */
 export function placeCard(a: ViewerRect | null, w: number, h: number, W0: number, H: number, right = EDGE): { x: number; y: number } {
-  const W = W0 - Math.max(0, right - EDGE), corner = { x: Math.max(EDGE, W - w - EDGE), y: TOP };
+  // the corner: under the hint button, raised in a short view so the card stays clear of the toolbar
+  const W = W0 - Math.max(0, right - EDGE), corner = { x: Math.max(EDGE, W - w - EDGE), y: Math.max(EDGE, Math.min(TOP, H - FOOT - h)) };
   if (!a || a.right < 0 || a.left > W || a.bottom < 0 || a.top > H) return corner;
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
   const y = clamp((a.top + a.bottom) / 2 - h / 2, EDGE, H - FOOT - h), x = clamp(a.left, EDGE, W - w - EDGE);
