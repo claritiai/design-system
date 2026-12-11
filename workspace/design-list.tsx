@@ -99,15 +99,19 @@ export function ProductDesigns({ name, shown, onShow, summary, flags, open = tru
   return (
     <div data-active={active || undefined}
       className={cn('rounded-surface border', shown ? 'border-border bg-card' : 'border-transparent', active && 'ring-1 ring-inset ring-foreground/60', className)}>
-      <div className="flex items-center gap-2.5 px-2.5 py-2">
-        <input type="checkbox" aria-label={`Show ${name}`} checked={shown} onChange={e => onShow(e.target.checked)} className="m-0 size-3.5 shrink-0" />
+      {/* The name and its line share a row while both fit; in a narrow pane the line goes under the name, so the name
+          keeps its room. The check box and the chevron stay on the name's line. */}
+      <div className="flex items-start gap-2.5 px-2.5 py-2">
+        <input type="checkbox" aria-label={`Show ${name}`} checked={shown} onChange={e => onShow(e.target.checked)} className="m-0 mt-[5px] size-3.5 shrink-0" />
         <button type="button" disabled={!folds} aria-expanded={folds ? open : undefined} onClick={() => onOpenChange?.(!open)}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-tight text-left enabled:cursor-pointer disabled:cursor-default">
-          <span className={cn('min-w-0 truncate text-[13.5px] leading-6', shown ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>{name}</span>
-          {right != null ? (
-            <span className={cn('ml-auto flex min-w-0 items-center gap-2.5', shown && flags ? 'shrink-0' : 'truncate text-[11.5px] text-muted-foreground')}>{right}</span>
-          ) : null}
-          {folds ? <ChevronRight aria-hidden className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', right == null && 'ml-auto', open && 'rotate-90')} /> : null}
+          className="flex min-w-0 flex-1 items-start gap-2 rounded-tight text-left enabled:cursor-pointer disabled:cursor-default">
+          <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2.5">
+            <span className={cn('min-w-0 truncate text-[13.5px] leading-6', shown ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground')}>{name}</span>
+            {right != null ? (
+              <span className={cn('min-w-0', shown && flags ? 'flex flex-wrap items-center gap-x-2.5' : 'truncate text-[11.5px] leading-6 text-muted-foreground')}>{right}</span>
+            ) : null}
+          </span>
+          {folds ? <ChevronRight aria-hidden className={cn('mt-[5px] size-3.5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} /> : null}
         </button>
       </div>
       {shown && open && children ? <div className="flex flex-col gap-0.5 border-t border-border px-1.5 py-1.5">{children}</div> : null}
