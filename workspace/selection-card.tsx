@@ -1,0 +1,141 @@
+'use client';
+// What can be done with what is selected in a 3D view, in a small card beside it that follows it as the view turns, so it
+// is seen where the person looks: its name and one line about it, the choices about it as full buttons ("In · Out",
+// "This one: …", "All 3: …", the one it has now filled), then its document as a filled icon (a calculation sheet: its
+// words on hover), Hide, Zoom to, Details and a cross that clears the selection. The card is see-through, so what is
+// near the selection still shows behind it; under the pointer or while it holds the focus it turns solid to be read and
+// used. It goes right of the selection, else left of it, under it or over it, clear of the view's edges and its toolbar;
+// while the selection fills the view or is out of it, it waits in the top right. The host gives the selection's outline
+// on screen (`around`, in the view's pixels) each time the view draws.
+import { EyeOff, FileText, Focus, PanelRight, X } from 'lucide-react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { cn } from '../shell/cn';
+import { buttonVariants } from './button';
+import { MenuButton, type MenuItem } from './menu-button';
+import type { SelectionChoice } from './selection-panel';
+
+/** Where the selection is on screen, in pixels from the view's top left. */
+export type ViewerRect = { left: number; top: number; right: number; bottom: number };
+
+const EDGE = 12, GAP = 16, TOP = 52, FOOT = 64;   // FOOT: the toolbar pill's room; TOP: under the hint button
+
+/** Where the card goes: beside the selection if it fits, else in the top right corner. `right`: the room kept clear on
+ *  the view's right (the frame's chip that brings a hidden pane back). Pure. */
+export function placeCard(a: ViewerRect | null, w: number, h: number, W0: number, H: number, right = EDGE): { x: number; y: number } {
+  const W = W0 - Math.max(0, right - EDGE), corner = { x: Math.max(EDGE, W - w - EDGE), y: TOP };
+  if (!a || a.right < 0 || a.left > W || a.bottom < 0 || a.top > H) return corner;
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
+  const y = clamp((a.top + a.bottom) / 2 - h / 2, EDGE, H - FOOT - h), x = clamp(a.left, EDGE, W - w - EDGE);
+  if (a.right + GAP + w <= W - EDGE) return { x: Math.max(EDGE, a.right + GAP), y };
+  if (a.left - GAP - w >= EDGE) return { x: Math.min(W - w - EDGE, a.left - GAP - w), y };
+  if (a.bottom + GAP + h <= H - FOOT) return { x, y: Math.max(EDGE, a.bottom + GAP) };
+  if (a.top - GAP - h >= EDGE) return { x, y: Math.min(H - FOOT - h, a.top - GAP - h) };
+  return corner;
+}
+
+function CardChoice({ c }: { c: SelectionChoice }) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1">
+      <span id={id} className="text-[11.5px] text-muted-foreground">{c.label}</span>
+      <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap gap-1">
+        {c.choices.map(x => {
+          const on = c.value === x.value;
+          return (
+            <button key={x.value} type="button" role="radio" aria-checked={on} title={x.label} onClick={() => c.onChange(x.value)}
+              className={cn(buttonVariants({ variant: on ? 'default' : 'outline', size: 'xs' }), 'min-w-14 flex-1 basis-0 px-2.5 text-[12.5px]')}>
+              <span className="truncate">{x.label}{on && c.mixed ? '*' : ''}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const TOOL = buttonVariants({ variant: 'ghost', size: 'xs' });
+
+export function ViewerSelectionCard({ around, title, sub, choices = [], doc, hide, onZoom, onDetails, tools, onClose, right, className }: {
+  /** The selection's outline on screen; null: out of view (the card waits in the top right). */
+  around: ViewerRect | null;
+  title: ReactNode;
+  /** One line under the name (two at most, whole on hover when it is text). */
+  sub?: ReactNode;
+  choices?: readonly SelectionChoice[];
+  /** Its document (a calculation sheet), opened in a tab of its own: a filled icon, `label` on hover. */
+  doc?: { href: string; label: string };
+  /** What Hide offers (this, all like this, its layer). */
+  hide?: readonly MenuItem[];
+  onZoom?: () => void;
+  /** Given, Details opens the pane with its facts (while the pane is hidden). */
+  onDetails?: () => void;
+  /** More of the view's tools, after Details. */
+  tools?: ReactNode;
+  /** Given, a cross clears the selection. */
+  onClose?: () => void;
+  /** Pixels kept clear on the view's right (the chip that brings a hidden pane back); 12 by default. */
+  right?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const [low, setLow] = useState(false);   // in the view's lower half: Hide's menu opens upwards
+  useLayoutEffect(() => {
+    const el = ref.current, box = el?.offsetParent as HTMLElement | null;
+    if (!el || !box) return;
+    const p = placeCard(around, el.offsetWidth, el.offsetHeight, box.clientWidth, box.clientHeight, right);
+    el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px)`;
+    el.style.visibility = 'visible';
+    const l = p.y + el.offsetHeight / 2 > box.clientHeight / 2;
+    if (l !== low) setLow(l);
+  });
+  const hasTools = doc || hide?.length || onZoom || onDetails || tools;
+  return (
+    <section ref={ref} aria-label="Selected" style={{ visibility: 'hidden' }}
+      className={cn('absolute left-0 top-0 z-20 flex w-[min(272px,calc(100%-24px))] flex-col gap-2 rounded-surface border border-border/70',
+        'bg-card/55 p-2.5 shadow-overlay transition-[background-color,border-color] duration-150',
+        'hover:border-border hover:bg-card/95 focus-within:border-border focus-within:bg-card/95', className)}>
+      <div className="flex items-start gap-1.5">
+        <div className="min-w-0 flex-1">
+          <h2 className="m-0 line-clamp-2 text-[13px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere]"
+            title={typeof title === 'string' ? title : undefined}>{title}</h2>
+          {sub ? (
+            <p className="m-0 mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-foreground/75 [overflow-wrap:anywhere]"
+              title={typeof sub === 'string' ? sub : undefined}>{sub}</p>
+          ) : null}
+        </div>
+        {onClose ? (
+          <button type="button" aria-label="Clear the selection" title="Clear (Esc)" onClick={onClose}
+            className="-mr-1 -mt-1 grid size-6 shrink-0 place-items-center rounded-tight text-muted-foreground hover:bg-muted hover:text-foreground">
+            <X className="size-3.5" />
+          </button>
+        ) : null}
+      </div>
+      {choices.map(c => <CardChoice key={c.key} c={c} />)}
+      {hasTools ? (
+        <div className="-mx-1 flex flex-wrap items-center gap-0.5">
+          {doc ? (
+            <a href={doc.href} target="_blank" rel="noopener" title={doc.label} aria-label={doc.label}
+              className={cn(buttonVariants({ size: 'icon-sm' }), 'mr-1 size-7')}>
+              <FileText aria-hidden className="size-4" />
+            </a>
+          ) : null}
+          {hide?.length ? (
+            <MenuButton label={<><EyeOff aria-hidden className="size-3.5" />Hide</>} items={hide} variant="ghost"
+              side={low ? 'top' : 'bottom'} />
+          ) : null}
+          {onZoom ? (
+            <button type="button" title="Zoom to" onClick={onZoom} className={TOOL}>
+              <Focus aria-hidden className="size-3.5" />Zoom to
+            </button>
+          ) : null}
+          {onDetails ? (
+            <button type="button" title="Details" onClick={onDetails} className={TOOL}>
+              <PanelRight aria-hidden className="size-3.5" />Details
+            </button>
+          ) : null}
+          {tools}
+        </div>
+      ) : null}
+    </section>
+  );
+}
