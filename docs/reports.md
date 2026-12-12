@@ -19,6 +19,24 @@ building's calculation sheets on A3 landscape. Every product prints with the sam
 The face for words is Helvetica Neue. A server without it (Chromium on Linux) falls back to Arimo, drawn to
 Helvetica's metrics, when the host loads Arimo; otherwise to Arial. Numbers are IBM Plex Mono, from `fonts.css`.
 
+## Lay a report out with the parts
+
+[`report/parts.ts`](../report/parts.ts) writes the parts below as HTML strings, so a family's report is its engine's data
+mapped onto them and a report of any family reads as one document. It is pure (strings in, a string out) and imports
+only KaTeX, a peer the host installs: it sets each formula itself, so nothing on the document runs to draw one.
+
+- **A family** returns `ReportParts`: its words (title, scope, coverage, all its engine's), its sections made of the parts,
+  and what it says around them (a lead such as a provisional notice, a status for the footer, lines of the basis, the
+  CSS its drawings add).
+- **A host** calls `reportDocument(parts, host)` with its identity: the project's facts, the basis lines and digest, the
+  disclaimer, the frame's words and the stylesheets above as CSS text. The document is the title and scope, the lead,
+  the project, the family's sections, the coverage, the basis and the disclaimer, in that order.
+- A host with a frame of its own takes the family's `sections` (and `lead` and `styles`) into it.
+- Text passed to a part is escaped; HTML a part made is passed on as `html(...)`. A part with nothing to show prints
+  nothing, so a section without a body is left out.
+- `REPORT_FIT_SCRIPT` fits a formula wider than its line to it before printing and then marks the body ready; without
+  it the body is ready as it loads (`REPORT_READY`).
+
 ## The rules
 
 - **Two faces.** Helvetica Neue for words; IBM Plex Mono for numbers, references and digests (`.num`, `.mono`).
@@ -34,17 +52,17 @@ Helvetica's metrics, when the host loads Arimo; otherwise to Arial. Numbers are 
 | Part | Markup | Use it for |
 | --- | --- | --- |
 | Title | `h1`, then `p.lede` | The document's name and one line on what it checks. |
-| Section | `h2` | Project, Product, Inputs, Summary, Checks in full, Notes, Basis, Disclaimer. |
+| Section | `h2`; `h3` and `h4` inside it | Project, Product, Inputs, Summary, Checks in full, Notes, Basis, Disclaimer; a small `h4` over a check's steps. |
 | Facts | `dl.facts` of `div > dt + dd` (`.two`, `.four` for other widths) | Labelled values: the project, the product, the inputs. |
 | Verdict | `div.verdict` (`.fail`, `.warn`) with `strong` and `span` | The answer, once, at the top of the summary; `.warn` for one that is provisional or not yet checked. |
 | Badge | `span.badge` (`.pass`, `.fail`, `.warn`, none) | A check's result, a value assumed. |
 | Tag | `span.tag` | A word beside a name, such as Governing. |
-| Table | `table.table`, `tr.group`, `td.ref`, `td.num`, `td.status`, `.why` | Results by group, inputs, schedules. |
+| Table | `table.table`, `tr.group`, `tr.used`, `td.ref`, `td.num`, `td.status`, `.why`; `table.steps` with `td.formula` | Results by group, inputs, schedules; the row a check read marked; a check's steps with their working. |
 | Check | `article.check > header (h3, .num, .badge) + .body` | One check worked out. |
-| Rule | `div.rule > span.label + .formula` | The rule a check applies. |
+| Rule | `div.rule > span.label + .formula` (`.result`) | The rule a check applies; `.result` for the rule with the check's numbers in it. `.formula-error` shows LaTeX that could not be set as its text. |
 | Values | `dl.values` | The numbers a check takes, right-aligned. |
 | Figure | `figure.figure > img or svg + figcaption`, `.figures` for two side by side | The 3D picture, a drawing, a diagram. |
-| Notes, callout | `ol.notes`, `p.callout` (`.warn`, `.note`) | What the reader must know; one thing they must not miss. |
+| Notes, callout | `ol.notes`, `p.callout` or `div.callout` holding a list (`.note`, `.pass`, `.warn`, `.fail`) | What the reader must know; one thing they must not miss. |
 | Closing | `p.basis`, `p.digest`, `p.disclaimer` | The engine and data the document was made from, and the disclaimer. |
 
 ## A sheet drawn without CSS
