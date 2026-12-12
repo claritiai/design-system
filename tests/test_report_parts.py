@@ -28,6 +28,8 @@ export default {
 HOOKS = """
 export async function resolve(specifier, context, next) {
   if (specifier === 'katex') return { url: 'data:text/javascript,' + encodeURIComponent(%s), shortCircuit: true };
+  // The design system imports its own TypeScript without an extension, as a host's bundler resolves it.
+  if (specifier.startsWith('.') && !/\\.[a-z]+$/.test(specifier) && context.parentURL?.endsWith('.ts')) return next(specifier + '.ts', context);
   return next(specifier, context);
 }
 """ % json.dumps(KATEX)
@@ -81,6 +83,10 @@ class Parts(unittest.TestCase):
         self.assertEqual(got[5:8], ["", '<span class="why">it&#39;s</span>', ""])
         self.assertEqual(got[8], "<ul><li>a</li><li><b>b</b></li></ul>")
         self.assertEqual(got[9], "")
+
+    def test_a_ratio_reads_by_the_utilisation_rule(self):
+        self.assertEqual(run("console.log(JSON.stringify([p.ratio(0.874), p.ratio(1.003), p.ratio(1.0003, 3), p.ratio(null), p.ratio(NaN)]))"),
+                         ["0.87", "1.01", "1.001", "\u2014", "\u2014"])
 
     def test_a_table_reads_its_cells_and_spans_a_group(self):
         got = run("""console.log(JSON.stringify([
@@ -180,12 +186,12 @@ class Classes(unittest.TestCase):
 
 
 class Imports(unittest.TestCase):
-    def test_imports_katex_only_and_names_no_product_family(self):
+    def test_imports_katex_and_the_utilisation_rule_only_and_names_no_product_family(self):
         sys_path = ROOT / "tests"
         import sys
         sys.path.insert(0, str(sys_path))
         from test_workspace import FAMILIES, sources  # noqa: E402
-        self.assertEqual(sources(PARTS), ["katex"])
+        self.assertEqual(sources(PARTS), ["katex", "../workspace/utilization-percent"])
         words = set(re.findall(r"[a-z]+", PARTS.read_text(encoding="utf-8").lower()))
         self.assertEqual(sorted(words & FAMILIES), [])
 

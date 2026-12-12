@@ -12,6 +12,7 @@
  * asks for the fit script: a formula is set here by KaTeX, whose stylesheet and fonts the host's stylesheet inlines.
  */
 import katex from 'katex';
+import { utilizationRatioText } from '../workspace/utilization-percent';
 
 /** Text as HTML: escaped. */
 export const esc = (text: string): string =>
@@ -55,8 +56,9 @@ export const why = (text: string | null | undefined): string => (text ? `<span c
 export const verdict = (tone: Tone, word: string, line?: string | null): string =>
   `<div class="verdict${tone && tone !== 'pass' ? ` ${tone}` : ''}"><strong>${esc(word)}</strong>${line && line !== word ? `<span>${esc(line)}</span>` : ''}</div>`;
 
-/** A ratio as the apps show it (0.92); a dash for none. */
-export const ratio = (value: number | null | undefined, places = 2): string => (value != null && Number.isFinite(value) ? value.toFixed(places) : '—');
+/** A utilisation ratio as the apps show it (0.92), by the design system's rule (`utilizationRatioText`: 1.003 reads 1.01,
+ *  never 1.00); a dash for none. */
+export const ratio = (value: number | null | undefined, places = 2): string => (value != null && Number.isFinite(value) ? utilizationRatioText(value, places) : '—');
 
 /** A cell: text, or HTML, with how it reads (a number right-aligned in the mono face, a mono value, a status, a step's working). */
 export type Cell = string | Html | { content: string | Html; kind?: 'num' | 'mono' | 'status' | 'formula' | 'ref' };
