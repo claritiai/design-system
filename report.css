@@ -179,6 +179,9 @@
 .report .formula { padding: 2px 0; text-align: left; overflow-wrap: anywhere; }
 .report .formula .katex-display { margin: .15em 0; text-align: left; }
 .report .formula .katex-display > .katex { text-align: left; }
+/* A page ready to print (at once with no script, after the fit script has fitted what it could) breaks a formula still
+   wider than its line after a relation or an operator, where KaTeX allows it, so no formula runs off the paper. */
+.report[data-print-ready] .formula .katex-display > .katex { white-space: normal; }
 /* LaTeX the typesetter could not set, shown as its text so the check still reads. */
 .report .formula-error { font-family: var(--report-mono); font-size: 10px; color: var(--c-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 .report .check .body > p.small { color: var(--c-ink-2); }

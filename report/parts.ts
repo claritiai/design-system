@@ -81,7 +81,10 @@ export function table(head: readonly Head[], rows: readonly (Row | readonly Cell
   const span = Math.max(head.length, ...rows.map((row) => (Array.isArray(row) ? row.length : (row as Row).cells.length)));
   const body = rows.map((row) => {
     const r: Row = Array.isArray(row) ? { cells: row as readonly Cell[] } : row as Row;
-    if (r.kind === 'group' && r.cells.length === 1) return `<tr class="group"><td colspan="${span}">${out(r.cells[0] as string | Html)}</td></tr>`;
+    if (r.kind === 'group' && r.cells.length === 1) {
+      const cell = r.cells[0];
+      return `<tr class="group"><td colspan="${span}">${out(typeof cell === 'object' && 'content' in cell ? cell.content : cell)}</td></tr>`;
+    }
     return `<tr${r.kind ? ` class="${r.kind}"` : ''}>${r.cells.map(td).join('')}</tr>`;
   }).join('');
   return `${label ? `<p class="label">${esc(label)}</p>` : ''}<table class="table${cls ? ` ${cls}` : ''}">${head.length ? `<thead><tr>${th}</tr></thead>` : ''}<tbody>${body}</tbody></table>`;
@@ -102,7 +105,7 @@ export const MARKED_ORIGINS: readonly string[] = ['default', 'assumed'];
 export function inputsTable(rows: readonly InputRow[], { origins = ORIGIN_WORDS, marked = MARKED_ORIGINS, head = ['Parameter', 'Value', 'Source'] }:
   { origins?: Readonly<Record<string, string>>; marked?: readonly string[]; head?: readonly [string, string, string] } = {}): string {
   const source = (row: InputRow) => {
-    const word = origins[row.origin] ?? row.origin;
+    const word = Object.prototype.hasOwnProperty.call(origins, row.origin) ? origins[row.origin] : row.origin;
     return `${marked.includes(row.origin) ? badge('warn', word) : esc(word)}${why(row.basis)}`;
   };
   const sections = [...new Set(rows.map((row) => row.section ?? ''))];
@@ -240,7 +243,8 @@ export const REPORT_READY = 'body[data-print-ready]';
 /**
  * A script that fits each formula wider than its line to it once KaTeX's fonts are in (a formula cannot scroll on
  * paper), then marks the body ready. The page is laid out at the printed width (report.css on screen), so it fits as
- * it prints. A host that runs no script on a document leaves it out: report.css lets a formula break instead.
+ * it prints. A host that runs no script on a document leaves it out: report.css then breaks a formula wider than its
+ * line after a relation or an operator (a body marked ready, as `reportDocument` marks one with no script).
  */
 export const REPORT_FIT_SCRIPT = `<script>
 (function () {

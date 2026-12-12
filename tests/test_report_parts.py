@@ -102,6 +102,16 @@ class Parts(unittest.TestCase):
                                  '<tr><td>Bearing</td><td class="num">66 %</td></tr><tr class="used"><td>Used</td><td>x</td></tr></tbody></table>')
         self.assertEqual(got[1], "")
 
+    def test_a_group_row_reads_a_cell_given_as_content(self):
+        self.assertIn('<tr class="group"><td colspan="1">Group &lt;2&gt;</td></tr>',
+                      run("console.log(JSON.stringify(p.table(['Heading'], [{ kind: 'group', cells: [{ content: 'Group <2>', kind: 'mono' }] }])))"))
+
+    def test_an_origin_no_mapping_names_reads_as_itself(self):
+        out = run("console.log(JSON.stringify(p.inputsTable([{ label: 'A', value: '1', origin: 'constructor' }, { label: 'B', value: '2', origin: 'toString' }])))")
+        self.assertIn("<td>constructor</td>", out)
+        self.assertIn("<td>toString</td>", out)
+        self.assertNotIn("function", out)
+
     def test_inputs_mark_a_value_nobody_stated_and_group_by_section(self):
         got = run("""console.log(JSON.stringify(p.inputsTable([
             { label: 'Concrete', value: 'C30/37', origin: 'stated', section: 'Concrete' },
