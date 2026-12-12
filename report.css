@@ -88,6 +88,7 @@
   font-size: var(--report-h2); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c-ink-3);
 }
 .report h3 { margin: 12px 0 6px; font-size: var(--report-h3); font-weight: 600; }
+.report h4 { margin: 8px 0 2px; font-size: var(--report-label); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--c-ink-3); }
 .report p + p { margin-top: 6px; }
 .report .num, .report .mono { font-family: var(--report-mono); font-variant-numeric: tabular-nums; }
 .report .muted { color: var(--c-ink-2); }
@@ -151,6 +152,9 @@
 .report .table td.status, .report .table th.status { width: 1%; text-align: right; }
 .report .table td.ref { width: 1%; white-space: nowrap; font-family: var(--report-mono); font-size: 11px; color: var(--c-ink-2); }
 .report .table .why { display: block; font-size: var(--report-small); color: var(--c-ink-2); }
+/* The row a check used (a table it read a value from), and a step's working in the mono face. */
+.report .table tr.used td { background: var(--c-sunken); font-weight: 600; }
+.report .table.steps td.formula { font-family: var(--report-mono); font-size: 10.5px; color: var(--c-ink-2); }
 
 /* ---- A check worked out: its card, the rule it applies, its formulas ---- */
 
@@ -167,12 +171,20 @@
 .report .rule {
   margin: 4px 0 8px; padding: 6px 10px; background: var(--c-sunken); border-left: 2px solid var(--c-line-strong);
 }
+/* The rule with the check's numbers in it: its outcome, on the darker line. */
+.report .rule.result { border-left-color: var(--c-ink); }
 .report .rule > .label, .report .figure figcaption, .report .label {
   display: block; font-size: var(--report-label); font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--c-ink-3);
 }
 .report .formula { padding: 2px 0; text-align: left; overflow-wrap: anywhere; }
 .report .formula .katex-display { margin: .15em 0; text-align: left; }
 .report .formula .katex-display > .katex { text-align: left; }
+/* A page ready to print (at once with no script, after the fit script has fitted what it could) breaks a formula still
+   wider than its line after a relation or an operator, where KaTeX allows it, so no formula runs off the paper. */
+.report[data-print-ready] .formula .katex-display > .katex { white-space: normal; }
+/* LaTeX the typesetter could not set, shown as its text so the check still reads. */
+.report .formula-error { font-family: var(--report-mono); font-size: 10px; color: var(--c-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.report .check .body > p.small { color: var(--c-ink-2); }
 .report .values { display: grid; grid-template-columns: 1fr auto; gap: 1px 16px; font-size: 11.5px; }
 .report .values dd { margin: 0; text-align: right; font-family: var(--report-mono); font-variant-numeric: tabular-nums; }
 
@@ -190,6 +202,10 @@
 .report .callout { padding: 6px 10px; border: 1px solid var(--c-line); border-radius: var(--report-radius); font-size: var(--report-small); }
 .report .callout.warn { background: var(--c-warn-bg); border-color: var(--c-warn-line); }
 .report .callout.note { background: var(--c-sunken); }
+.report .callout.pass { background: var(--c-verified-bg); border-color: var(--c-verified-line); }
+.report .callout.fail { background: var(--c-error-bg); border-color: var(--c-error-line); }
+.report .callout ul, .report .callout ol { margin: 4px 0 0; padding-left: 16px; }
+.report .callout > p + ul, .report .callout > p + ol { margin-top: 2px; }
 .report .basis { font-size: var(--report-small); color: var(--c-ink-2); }
 .report .digest { font-family: var(--report-mono); font-size: 9px; color: var(--c-ink-2); overflow-wrap: anywhere; }
 .report .disclaimer { padding: 10px 12px; border: 1px solid var(--c-line); border-radius: var(--report-radius); font-size: 10px; line-height: 1.6; color: var(--c-ink-2); }

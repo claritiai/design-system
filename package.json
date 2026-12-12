@@ -1,8 +1,8 @@
 {
   "name": "@clariti/design-system",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "private": true,
-  "description": "Clariti's colour palette, Tailwind theme, form controls, 3D palette, the shared 3D look (viewer-theme), plugin base, slides, printed reports, brand assets, the app shell (sidebar, top bar, chat frame, chat panel and chat parts) and the design workspace (the viewer with its Parameters and Results pane, the parts those panes are built from and the SVG parts of a drawing in the viewer).",
+  "description": "Clariti's colour palette, Tailwind theme, form controls, 3D palette, the shared 3D look (viewer-theme), plugin base, slides, printed reports (their look and the parts a report is laid out with), brand assets, the app shell (sidebar, top bar, chat frame, chat panel and chat parts) and the design workspace (the viewer with its Parameters and Results pane, the parts those panes are built from and the SVG parts of a drawing in the viewer).",
   "license": "UNLICENSED",
   "repository": "github:claritiai/design-system",
   "files": [
@@ -13,6 +13,7 @@
     "plugin.css",
     "slides.css",
     "report.css",
+    "report/",
     "fonts.css",
     "fonts/",
     "brand/",
@@ -26,6 +27,7 @@
     "@radix-ui/react-dropdown-menu": ">=2.1.16",
     "@radix-ui/react-select": ">=2.2.6",
     "@radix-ui/react-tooltip": ">=1.2.8",
+    "katex": ">=0.16.22",
     "lucide-react": ">=0.554.0",
     "motion": ">=12.23.24",
     "next": ">=15",
@@ -36,6 +38,9 @@
     "use-stick-to-bottom": ">=1.1.1"
   },
   "peerDependenciesMeta": {
+    "katex": {
+      "optional": true
+    },
     "@radix-ui/react-select": {
       "optional": true
     },
