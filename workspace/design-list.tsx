@@ -3,17 +3,21 @@
 // alternatives a row of its own). A model that holds several products lists them by product (ProductDesigns, a card per
 // product with what needs a look in its line, ProductFlag): each product shown or hidden on its own with its check box,
 // and one design of each shown at a time, so several products are seen together; a card's other designs are compact. A row is a design's name with one line under it (what made it and when), renamed in place with
-// the pencil; under the row picked, its parts as chips, each shown or hidden on its own (a chip never turns another on
+// the pencil, and on every row, picked or not, what the design amounts to (`totals`: "1,415 kg of steel", "48 boxes"),
+// so the designs are compared without picking each; under the row picked, its parts as chips, each shown or hidden on its own (a chip never turns another on
 // or off), then what the app says about it (`details`: what it was placed around, and a DesignNote when that is not
 // what is shown). A row or a chip stands out while what is selected in the view belongs to it.
 import { ChevronRight, Pencil } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 
-export function DesignRow({ name, sub, checked, onPick, onRename, active, group, children, details, compact, className }: {
+export function DesignRow({ name, sub, totals, checked, onPick, onRename, active, group, children, details, compact, className }: {
   name: string;
   /** One line under the name: what made the design and when. */
   sub?: ReactNode;
+  /** One more line under the name on every row, picked or compact: what the design amounts to, as the app words it
+   *  ("1,415 kg of steel · 312 m of support", "48 boxes"). */
+  totals?: ReactNode;
   checked: boolean;
   onPick: () => void;
   /** Given, a pencil renames the design in place; an empty name gives the one it had first. */
@@ -58,6 +62,8 @@ export function DesignRow({ name, sub, checked, onPick, onRename, active, group,
             ) : <label htmlFor={id} className="block cursor-pointer truncate text-[12.5px] font-medium leading-6 text-foreground">{name}</label>
           )}
           {sub && !(compact && !checked) ? <label htmlFor={id} className="block cursor-pointer truncate text-[11.5px] leading-tight text-muted-foreground">{sub}</label> : null}
+          {totals ? <label htmlFor={id} className={cn('block cursor-pointer truncate text-[11.5px] leading-tight tabular-nums text-foreground/75',
+            compact && !checked ? '-mt-0.5 pb-0.5' : 'mt-0.5')}>{totals}</label> : null}
         </div>
         {onRename && draft == null ? (
           <button type="button" aria-label={`Rename ${name}`} title="Rename" onClick={() => setDraft(name)}
