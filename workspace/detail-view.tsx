@@ -9,16 +9,18 @@
 // again; open, it moves into the column's small box and the host leaves its overlays out. The drawing is the product's
 // SVG, the same one its sheet prints: elements marked `data-part` are its parts, picked by a click (or Enter), the one
 // picked outlined. It is drawn for paper, so it sits on white in either theme, as do its marks' swatches. Nothing in
-// the markup runs (no script, no handlers, no links), and the words and values are the product's: this lays them out.
+// the markup runs, loads or leaves its box (quiet-svg.ts), and the words and values are the product's: this lays them out.
 import { ChevronLeft, ChevronRight, FileText, Maximize, Minus, PanelLeft, Plus } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 import { buttonVariants } from './button';
 import { MenuButton, type MenuItem } from './menu-button';
+import { quietSvg } from './quiet-svg';
 
 /** A value of a part, against its limit where it has one; `status` colours it ("warn": near or over a limit). */
 export type DetailFact = { label: string; value: ReactNode; status?: 'warn' | 'fail' };
-/** A part of the unit, as the drawing marks it (`data-part` = `id`). The first is shown until another is picked. */
+/** A part of the unit, as the drawing marks it (`data-part` = `id`). The first is the unit as a whole: shown until another
+ *  is picked, and not outlined. */
 export type DetailPart = { id: string; title: string; sub?: ReactNode; why?: ReactNode; facts: readonly DetailFact[] };
 /** What a mark in the drawing means: a small swatch of its kind, in the colours the drawing gives it. */
 export type DetailKey = { label: ReactNode; mark: 'fill' | 'line' | 'dash' | 'hatch' | 'dot'; fill?: string; stroke?: string };
@@ -29,25 +31,6 @@ export const DETAIL_RAIL = 44;
 export const DETAIL_MINI = { left: 10, top: 50, width: 192, height: 188 } as const;
 
 const COLOUR = /^#[0-9a-f]{3,8}$/i;
-
-/** The product's SVG with nothing in it that runs: scripts, foreign content, event handlers and links out. Pure for a
- *  string a browser parses; '' where it is no SVG. */
-export function quietSvg(markup: string): string {
-  if (typeof DOMParser === 'undefined' || !markup) return '';
-  const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
-  const root = doc.documentElement;
-  if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.getElementsByTagName('parsererror').length) return '';
-  for (const el of Array.from(root.querySelectorAll('script, style, foreignObject, iframe, a, use, image, animate, set'))) el.remove();
-  for (const el of [root, ...Array.from(root.querySelectorAll('*'))]) {
-    for (const a of Array.from(el.attributes)) {
-      const n = a.name.toLowerCase();
-      if (n.startsWith('on') || n === 'href' || n === 'xlink:href' || /url\s*\(\s*['"]?\s*(?!#)/i.test(a.value)) el.removeAttribute(a.name);
-    }
-  }
-  root.removeAttribute('width');
-  root.removeAttribute('height');
-  return new XMLSerializer().serializeToString(root);
-}
 
 /** The drawing's ground and ink: paper, whatever the theme. */
 const PAPER = 'bg-white text-stone-900 ring-1 ring-border';
@@ -81,7 +64,8 @@ function Drawing({ svg, parts, picked, onPick, label }: {
   svg: string; parts: readonly DetailPart[]; picked?: string; onPick?: (id: string) => void; label: string;
 }) {
   const host = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null);
-  const html = useMemo(() => quietSvg(svg), [svg]);
+  const [html, setHtml] = useState('');      // read in the browser alone: a page rendered on a server starts the same there
+  useLayoutEffect(() => setHtml(quietSvg(svg)), [svg]);
   // the paper fitted to the room at the drawing's own proportions (its viewBox), so nothing of it is empty paper
   const ratio = useMemo(() => {
     const m = /viewBox="\s*[-\d.e]+[\s,]+[-\d.e]+[\s,]+([\d.e]+)[\s,]+([\d.e]+)/.exec(html);
@@ -90,7 +74,7 @@ function Drawing({ svg, parts, picked, onPick, label }: {
   const [fit, setFit] = useState<{ w: number; h: number } | null>(null);
   useLayoutEffect(() => {
     const el = room.current;
-    if (!el || !ratio) return;
+    if (!el || !ratio) { setFit(null); return; }
     const size = () => {
       const w = el.clientWidth - PAPER_PAD, h = el.clientHeight - PAPER_PAD;
       if (w > 0 && h > 0) { const s = Math.min(w, h * ratio); setFit({ w: s + PAPER_PAD, h: s / ratio + PAPER_PAD }); }
@@ -101,6 +85,7 @@ function Drawing({ svg, parts, picked, onPick, label }: {
     return () => ro.disconnect();
   }, [ratio]);
   const titles = useMemo(() => new Map(parts.map(p => [p.id, p.title])), [parts]);
+  const whole = parts[0]?.id;
   useLayoutEffect(() => {
     const root = host.current?.querySelector('svg');
     if (!root) return;
@@ -120,9 +105,15 @@ function Drawing({ svg, parts, picked, onPick, label }: {
       el.style.cursor = 'pointer';
       el.style.outline = 'none';
     }
-    const on = picked ? root.querySelector<SVGGraphicsElement>(`[data-part="${CSS.escape(picked)}"]`) : null;
-    if (on && on !== root.firstElementChild) {
-      const b = on.getBBox(), pad = Math.max(b.width, b.height) * 0.02 + 0.8;
+    const on = picked && picked !== whole ? root.querySelector<SVGGraphicsElement>(`[data-part="${CSS.escape(picked)}"]`) : null;
+    const to = root.getScreenCTM()?.inverse(), from = on?.getScreenCTM();
+    if (on && to && from) {
+      // its box in the drawing's own units, wherever the groups it is in put it
+      const o = on.getBBox(), m = to.multiply(from);
+      const at = [[o.x, o.y], [o.x + o.width, o.y], [o.x, o.y + o.height], [o.x + o.width, o.y + o.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+      const x = Math.min(...at.map(p => p.x)), y = Math.min(...at.map(p => p.y));
+      const b = { x, y, width: Math.max(...at.map(p => p.x)) - x, height: Math.max(...at.map(p => p.y)) - y };
+      const pad = Math.max(b.width, b.height) * 0.02 + 0.8;
       const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
       r.setAttribute('data-detail-pick', '');
       r.setAttribute('x', String(b.x - pad));
@@ -137,7 +128,7 @@ function Drawing({ svg, parts, picked, onPick, label }: {
       r.setAttribute('pointer-events', 'none');
       root.appendChild(r);
     }
-  }, [html, picked, titles, label]);
+  }, [html, picked, titles, whole, label]);
   const pickFrom = (t: EventTarget | null) => {
     const el = (t as Element | null)?.closest?.('[data-part]');
     const id = el?.getAttribute('data-part');
@@ -146,11 +137,11 @@ function Drawing({ svg, parts, picked, onPick, label }: {
   if (!html) return null;
   return (
     <div ref={room} className="flex h-full w-full items-center justify-center">
-      <div ref={host} className={cn('rounded-tight p-3 shadow-sm [&_[data-part]:focus-visible]:opacity-80', PAPER)}
+      <div ref={host} className={cn('overflow-hidden rounded-tight p-3 shadow-sm [&_[data-part]:focus-visible]:opacity-80', PAPER)}
         style={fit ? { width: fit.w, height: fit.h } : { width: '100%', height: '100%' }}
         onClick={e => pickFrom(e.target)}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFrom(e.target); } }}
-        // the product's markup, made quiet above: nothing in it runs
+        // the product's markup, only what quiet-svg.ts names of it
         dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );

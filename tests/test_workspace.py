@@ -29,7 +29,8 @@ class Workspace(unittest.TestCase):
     def test_names_no_product_family(self):
         for path in self.files:
             with self.subTest(file=path.name):
-                words = set(re.findall(r"[a-z]+", path.read_text(encoding="utf-8").lower()))
+                text = path.read_text(encoding="utf-8").replace("'text-anchor'", "")     # SVG's own name for where words start
+                words = set(re.findall(r"[a-z]+", text.lower()))
                 self.assertEqual(sorted(words & FAMILIES), [])
 
     def test_the_index_exports_every_part(self):

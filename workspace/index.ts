@@ -70,4 +70,5 @@ export { DesignNote, DesignRow, PartChip, ProductDesigns, ProductFlag } from './
 export { PaneHeader } from './pane-header';
 export { ListSection } from './list-section';
 export { Toast } from './toast';
-export { DETAIL_COLUMN, DETAIL_MINI, DETAIL_RAIL, DetailView, quietSvg, type DetailFact, type DetailKey, type DetailPart } from './detail-view';
+export { DETAIL_COLUMN, DETAIL_MINI, DETAIL_RAIL, DetailView, type DetailFact, type DetailKey, type DetailPart } from './detail-view';
+export { quietSvg } from './quiet-svg';
