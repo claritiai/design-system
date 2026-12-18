@@ -2,12 +2,12 @@
 // What can be done with what is selected in a 3D view, in a small card beside it that follows it as the view turns, so it
 // is seen where the person looks: its name and one line about it, the choices about it as full buttons ("In · Out",
 // "This one: …", "All 3: …", the one it has now filled), then its document as a filled icon (a calculation sheet: its
-// words on hover), Hide, Zoom to, Details and a cross that clears the selection. The card is see-through, so what is
-// near the selection still shows behind it; under the pointer or while it holds the focus it turns solid to be read and
-// used. It goes right of the selection, else left of it, under it or over it, clear of the view's edges and its toolbar;
+// words on hover), Detail (the unit it is part of, looked at closely), Hide, Zoom to, Details and a cross that clears
+// the selection. The card is see-through, so what is near the selection still shows behind it; under the pointer or
+// while it holds the focus it turns solid to be read and used. It goes right of the selection, else left of it, under it or over it, clear of the view's edges and its toolbar;
 // while the selection fills the view or is out of it, it waits in the top right. The host gives the selection's outline
 // on screen (`around`, in the view's pixels) each time the view draws.
-import { EyeOff, FileText, Focus, PanelRight, X } from 'lucide-react';
+import { Columns2, EyeOff, FileText, Focus, PanelRight, X } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 import { buttonVariants } from './button';
@@ -56,7 +56,7 @@ function CardChoice({ c }: { c: SelectionChoice }) {
 
 const TOOL = buttonVariants({ variant: 'ghost', size: 'xs' });
 
-export function ViewerSelectionCard({ around, title, sub, choices = [], doc, hide, onZoom, onDetails, tools, onClose, right, className }: {
+export function ViewerSelectionCard({ around, title, sub, choices = [], doc, detail, hide, onZoom, onDetails, tools, onClose, right, className }: {
   /** The selection's outline on screen; null: out of view (the card waits in the top right). */
   around: ViewerRect | null;
   title: ReactNode;
@@ -65,6 +65,8 @@ export function ViewerSelectionCard({ around, title, sub, choices = [], doc, hid
   choices?: readonly SelectionChoice[];
   /** Its document (a calculation sheet), opened in a tab of its own: a filled icon, `label` on hover. */
   doc?: { href: string; label: string };
+  /** Given, Detail opens the unit it is part of (its run, its panel) in the detail view (`DetailView`); `label` on hover. */
+  detail?: { label: string; onOpen: () => void };
   /** What Hide offers (this, all like this, its layer). */
   hide?: readonly MenuItem[];
   onZoom?: () => void;
@@ -89,7 +91,7 @@ export function ViewerSelectionCard({ around, title, sub, choices = [], doc, hid
     const l = p.y + el.offsetHeight / 2 > box.clientHeight / 2;
     if (l !== low) setLow(l);
   });
-  const hasTools = doc || hide?.length || onZoom || onDetails || tools;
+  const hasTools = doc || detail || hide?.length || onZoom || onDetails || tools;
   return (
     <section ref={ref} aria-label="Selected" style={{ visibility: 'hidden' }}
       className={cn('absolute left-0 top-0 z-20 flex w-[min(272px,calc(100%-24px))] flex-col gap-2 rounded-surface border border-border/70',
@@ -119,6 +121,11 @@ export function ViewerSelectionCard({ around, title, sub, choices = [], doc, hid
               className={cn(buttonVariants({ size: 'icon-sm' }), 'mr-1 size-7')}>
               <FileText aria-hidden className="size-4" />
             </a>
+          ) : null}
+          {detail ? (
+            <button type="button" title={detail.label} onClick={detail.onOpen} className={TOOL}>
+              <Columns2 aria-hidden className="size-3.5" />Detail
+            </button>
           ) : null}
           {hide?.length ? (
             <MenuButton label={<><EyeOff aria-hidden className="size-3.5" />Hide</>} items={hide} variant="ghost"
