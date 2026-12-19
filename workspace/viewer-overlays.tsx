@@ -18,8 +18,16 @@ export function ViewerLoading({ message, value, failed }: { message: ReactNode; 
   );
 }
 
-/** Top left over the view: the states it is in, one line each (ViewerState). */
-export function ViewerStates({ children }: { children: ReactNode }) {
+/** Over the view: the states it is in, one line each (ViewerState). Top left by default; `align="center"` puts them in the
+ * middle, between what a page has in the two top corners, and under those in a narrow view. */
+export function ViewerStates({ children, align = 'start' }: { children: ReactNode; align?: 'start' | 'center' }) {
+  if (align === 'center') {
+    return (
+      <div className="@container pointer-events-none absolute inset-x-3 top-3 z-10">
+        <div className="flex flex-col items-center gap-1.5 @max-3xl:pt-11 [&>*]:pointer-events-auto [&>*]:max-w-full @3xl:[&>*]:max-w-[calc(100%-32rem)]">{children}</div>
+      </div>
+    );
+  }
   return <div className="absolute left-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-1.5">{children}</div>;
 }
 

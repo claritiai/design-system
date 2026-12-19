@@ -6,8 +6,10 @@ import { Pencil } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 
-export function NameEdit({ name, onRename, label = 'Rename', after, className }: {
+export function NameEdit({ name, href, onRename, label = 'Rename', after, className }: {
   name: string;
+  /** The name opens this (a row's record); the pencil stays beside it. */
+  href?: string;
   /** Given, the pencil shows (on hover, and always to the keyboard); without it the name is plain words. */
   onRename?: (name: string) => void;
   /** What the pencil and the field are called to a screen reader ("Rename the project"). */
@@ -36,7 +38,8 @@ export function NameEdit({ name, onRename, label = 'Rename', after, className }:
   }
   return (
     <span className={cn('group/name inline-flex min-w-0 max-w-full items-center gap-1.5', className)}>
-      <span className="min-w-0 truncate">{name}</span>
+      {href ? <a href={href} className="min-w-0 truncate rounded-tight text-inherit no-underline outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50">{name}</a>
+        : <span className="min-w-0 truncate">{name}</span>}
       {after ? <span className="shrink-0 text-[12px] font-normal text-muted-foreground">{after}</span> : null}
       {onRename ? (
         // no room taken until the name is hovered or the pencil has focus, so nothing after the name moves away from it

@@ -16,7 +16,8 @@ import { cn } from '../shell/cn';
 
 export type WorkspaceTab = 'parameters' | 'results';
 
-const NARROW = '(max-width: 767px)';
+/** Below this window width the open pane covers the viewer (the `max-md` rules below). */
+const NARROW = 767;
 
 /** Whether the pane was left open under `key`; open when nothing was kept, or the storage cannot be read. */
 export function readPaneOpen(key: string): boolean {
@@ -96,6 +97,12 @@ export interface WorkspaceFrameProps<T extends string = WorkspaceTab> {
   paneLabel?: string;
   /** The edge chip's icon (a pencil by default). */
   paneIcon?: ReactNode;
+  /** How the pane's tabs look: one filled among them (the default), or words with a line under the one shown. */
+  tabLook?: 'filled' | 'underline';
+  /** The pane's width in pixels; 380 by default. */
+  paneWidth?: number;
+  /** A window that narrows to this width closes the pane; 767 by default, where the open pane covers the viewer. */
+  foldBelow?: number;
   /** Beside the Results tab's label (ResultsTabBadge). */
   resultsBadge?: ReactNode;
   /** A count on the edge chip that brings the pane back (values to review, say); none at zero. */
@@ -126,6 +133,9 @@ export function WorkspaceFrame<T extends string = WorkspaceTab>({
   paneTabs,
   paneLabel = 'Parameters',
   paneIcon,
+  tabLook = 'filled',
+  paneWidth = 380,
+  foldBelow = NARROW,
   resultsBadge,
   paneBadgeCount = 0,
   statStrip,
@@ -141,15 +151,16 @@ export function WorkspaceFrame<T extends string = WorkspaceTab>({
   change.current = onPaneOpenChange;
   useEffect(() => {
     if (empty) return;
-    const narrow = window.matchMedia(NARROW);
+    const narrow = window.matchMedia(`(max-width: ${foldBelow}px)`);
     const update = () => {
       if (narrow.matches) change.current(false);
     };
     update();
     narrow.addEventListener('change', update);
     return () => narrow.removeEventListener('change', update);
-  }, [empty]);
+  }, [empty, foldBelow]);
 
+  const underline = tabLook === 'underline';
   const centre = (
     <div className="flex-1 min-w-0 flex flex-col relative"
       style={empty ? { display: 'none' } : undefined}>
@@ -200,22 +211,25 @@ export function WorkspaceFrame<T extends string = WorkspaceTab>({
   // The right pane: Parameters | Results, mounted while hidden.
   const pane = (
     <div
-      className={cn('relative w-[380px] shrink-0 flex-col min-h-0', !empty && 'max-md:absolute max-md:inset-0 max-md:z-30 max-md:!w-full')}
-      style={{ display: paneOpen && !empty ? 'flex' : 'none' }}
+      className={cn('relative shrink-0 flex-col min-h-0', !empty && 'max-md:absolute max-md:inset-0 max-md:z-30 max-md:!w-full')}
+      style={{ width: paneWidth, display: paneOpen && !empty ? 'flex' : 'none' }}
       data-testid="right-pane"
     >
       <div className="flex-1 flex flex-col min-h-0 bg-card border-l border-border/50 overflow-hidden">
         {/* The tabs and the handle that hides the pane */}
-        <div className="shrink-0 flex items-center gap-1.5 px-3 py-2.5 border-b border-border/50">
+        <div className={cn('shrink-0 flex items-center gap-1.5 px-3 border-b', underline ? 'h-11 border-border' : 'py-2.5 border-border/50')}>
           {tabs.length > 1 ? (
-            <span className="inline-flex bg-muted rounded-control p-0.5 flex-1">
+            <span className={underline ? 'flex h-full min-w-0 flex-1 gap-5 px-1' : 'inline-flex bg-muted rounded-control p-0.5 flex-1'}>
               {tabs.map(({ id, label }) => (
                 <button
                   key={id}
                   onClick={() => onTabChange(id)}
                   data-testid={`right-tab-${id}`}
                   aria-pressed={tab === id}
-                  className={cn(
+                  className={underline ? cn(
+                    '-mb-px inline-flex items-center gap-1.5 border-b-2 text-[13.5px] transition-colors',
+                    tab === id ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
+                  ) : cn(
                     'flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-medium py-1.5 rounded-tight transition-colors',
                     tab === id
                       ? 'text-foreground bg-card shadow-hairline'
@@ -227,7 +241,7 @@ export function WorkspaceFrame<T extends string = WorkspaceTab>({
               ))}
             </span>
           ) : (
-            <span className="flex-1 px-1 text-xs font-semibold text-foreground">{tabs[0]?.label}</span>
+            <span className={cn('min-w-0 flex-1 truncate px-1 font-semibold text-foreground', underline ? 'text-[15px]' : 'text-xs')}>{tabs[0]?.label}</span>
           )}
           <button
             onClick={() => onPaneOpenChange(false)}

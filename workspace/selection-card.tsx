@@ -3,7 +3,7 @@
 // is seen where the person looks: its name and one line about it, the choices about it as full buttons ("In · Out",
 // "This one: …", "All 3: …", the one it has now filled), then its document as a filled icon (a calculation sheet: its
 // words on hover), Detail (the unit it is part of, looked at closely), Hide, Zoom to, Details and a cross that clears
-// the selection. The card is see-through, so what is near the selection still shows behind it; under the pointer or
+// the selection. `labelled` puts the unit first, as the filled button ("Open detail"), and says the document in words. The card is see-through, so what is near the selection still shows behind it; under the pointer or
 // while it holds the focus it turns solid to be read and used. It goes right of the selection, else left of it, under it or over it, clear of the view's edges and its toolbar;
 // while the selection fills the view or is out of it, it waits in the top right. The host gives the selection's outline
 // on screen (`around`, in the view's pixels) each time the view draws.
@@ -56,7 +56,7 @@ function CardChoice({ c }: { c: SelectionChoice }) {
 
 const TOOL = buttonVariants({ variant: 'ghost', size: 'xs' });
 
-export function ViewerSelectionCard({ around, title, sub, choices = [], doc, detail, hide, onZoom, onDetails, tools, onClose, right, className }: {
+export function ViewerSelectionCard({ around, title, sub, choices = [], doc, detail, hide, onZoom, onDetails, tools, onClose, right, labelled, className }: {
   /** The selection's outline on screen; null: out of view (the card waits in the top right). */
   around: ViewerRect | null;
   title: ReactNode;
@@ -78,6 +78,9 @@ export function ViewerSelectionCard({ around, title, sub, choices = [], doc, det
   onClose?: () => void;
   /** Pixels kept clear on the view's right (the chip that brings a hidden pane back); 12 by default. */
   right?: number;
+  /** The unit first and filled ("Open detail"), then Details, Hide and the document by its words (its icon alone beside
+   *  Details, where there is no room for them). */
+  labelled?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -92,6 +95,18 @@ export function ViewerSelectionCard({ around, title, sub, choices = [], doc, det
     if (l !== low) setLow(l);
   });
   const hasTools = doc || detail || hide?.length || onZoom || onDetails || tools;
+  const line = cn(buttonVariants({ variant: 'outline', size: 'xs' }), 'bg-card/80'), words = labelled && !onDetails;
+  const docLink = doc ? (
+    <a href={doc.href} target="_blank" rel="noopener" title={doc.label} aria-label={doc.label}
+      className={labelled ? cn(line, !words && 'px-2') : cn(buttonVariants({ size: 'icon-sm' }), 'mr-1 size-7')}>
+      <FileText aria-hidden className={labelled ? 'size-3.5' : 'size-4'} />{words ? <span className="max-w-28 truncate">{doc.label}</span> : null}
+    </a>
+  ) : null;
+  const details = onDetails ? (
+    <button type="button" title="Details" onClick={onDetails} className={labelled ? line : TOOL}>
+      <PanelRight aria-hidden className="size-3.5" />Details
+    </button>
+  ) : null;
   return (
     <section ref={ref} aria-label="Selected" style={{ visibility: 'hidden' }}
       className={cn('absolute left-0 top-0 z-20 flex w-[min(272px,calc(100%-24px))] flex-col gap-2 rounded-surface border border-border/70',
@@ -115,20 +130,18 @@ export function ViewerSelectionCard({ around, title, sub, choices = [], doc, det
       </div>
       {choices.map(c => <CardChoice key={c.key} c={c} />)}
       {hasTools ? (
-        <div className="-mx-1 flex flex-wrap items-center gap-0.5">
-          {doc ? (
-            <a href={doc.href} target="_blank" rel="noopener" title={doc.label} aria-label={doc.label}
-              className={cn(buttonVariants({ size: 'icon-sm' }), 'mr-1 size-7')}>
-              <FileText aria-hidden className="size-4" />
-            </a>
-          ) : null}
-          {detail ? (
+        <div className={cn('flex flex-wrap items-center', labelled ? 'gap-1.5' : '-mx-1 gap-0.5')}>
+          {labelled ? null : docLink}
+          {detail && labelled ? (
+            <button type="button" title={detail.label} onClick={detail.onOpen} className={buttonVariants({ size: 'xs' })}>Open detail</button>
+          ) : detail ? (
             <button type="button" title={detail.label} onClick={detail.onOpen} className={TOOL}>
               <Columns2 aria-hidden className="size-3.5" />Detail
             </button>
           ) : null}
+          {labelled ? details : null}
           {hide?.length ? (
-            <MenuButton label={<><EyeOff aria-hidden className="size-3.5" />Hide</>} items={hide} variant="ghost"
+            <MenuButton label={<><EyeOff aria-hidden className="size-3.5" />Hide</>} items={hide} variant={labelled ? 'outline' : 'ghost'}
               side={low ? 'top' : 'bottom'} />
           ) : null}
           {onZoom ? (
@@ -136,11 +149,7 @@ export function ViewerSelectionCard({ around, title, sub, choices = [], doc, det
               <Focus aria-hidden className="size-3.5" />Zoom to
             </button>
           ) : null}
-          {onDetails ? (
-            <button type="button" title="Details" onClick={onDetails} className={TOOL}>
-              <PanelRight aria-hidden className="size-3.5" />Details
-            </button>
-          ) : null}
+          {labelled ? docLink : details}
           {tools}
         </div>
       ) : null}
