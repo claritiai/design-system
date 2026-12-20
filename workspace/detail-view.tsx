@@ -82,7 +82,7 @@ function ZoomButtons({ onIn, onOut, onFit, fit, className }: { onIn: () => void;
 }
 
 /** The drawing: the product's SVG fitted to the room, its parts picked by a click or Enter, the one picked outlined; a
- *  pinch, ctrl and the wheel or the buttons enlarge it where they point, and a drag moves it once it is larger than its room. */
+ *  a trackpad pinch, ctrl and the wheel or the buttons enlarge it where they point, and a drag moves it once it is larger than its room. */
 function Drawing({ svg, parts, picked, onPick, label }: {
   svg: string; parts: readonly DetailPart[]; picked?: string; onPick?: (id: string) => void; label: string;
 }) {
@@ -91,8 +91,8 @@ function Drawing({ svg, parts, picked, onPick, label }: {
   useLayoutEffect(() => setHtml(quietSvg(svg)), [svg]);
   // the paper fitted to the room at the drawing's own proportions (its viewBox), so nothing of it is empty paper
   const ratio = useMemo(() => {
-    const m = /viewBox="\s*[-\d.e]+[\s,]+[-\d.e]+[\s,]+([\d.e]+)[\s,]+([\d.e]+)/.exec(html);
-    return m && +m[1] > 0 && +m[2] > 0 ? +m[1] / +m[2] : null;
+    const m = /viewBox="([^"]*)"/.exec(html), n = m ? m[1].trim().split(/[\s,]+/).map(Number) : [];
+    return n.length === 4 && n[2] > 0 && n[3] > 0 ? n[2] / n[3] : null;
   }, [html]);
   const [fit, setFit] = useState<{ w: number; h: number } | null>(null);
   useLayoutEffect(() => {
@@ -115,15 +115,16 @@ function Drawing({ svg, parts, picked, onPick, label }: {
     const el = room.current, paper = host.current?.getBoundingClientRect();
     if (!el || !paper?.width) return;
     const r = el.getBoundingClientRect(), { x, y } = at ?? { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    held.current = { x, y, fx: (x - paper.left) / paper.width, fy: (y - paper.top) / paper.height };
+    const pad = PAPER_PAD / 2;   // the point on the drawing itself: the paper's margin does not grow with it
+    held.current = { x, y, fx: (x - paper.left - pad) / (paper.width - PAPER_PAD), fy: (y - paper.top - pad) / (paper.height - PAPER_PAD) };
     setSize(s => Math.min(MOST, Math.max(1, s * by)));
   }, []);
   useLayoutEffect(() => {
     const el = room.current, paper = host.current?.getBoundingClientRect(), h = held.current;
     held.current = null;
     if (!el || !paper || !h) return;
-    el.scrollLeft += paper.left + h.fx * paper.width - h.x;
-    el.scrollTop += paper.top + h.fy * paper.height - h.y;
+    el.scrollLeft += paper.left + PAPER_PAD / 2 + h.fx * (paper.width - PAPER_PAD) - h.x;
+    el.scrollTop += paper.top + PAPER_PAD / 2 + h.fy * (paper.height - PAPER_PAD) - h.y;
   }, [size]);
   useEffect(() => {        // the wheel alone scrolls, as everywhere; React's own listener could not keep the page from zooming
     const el = room.current;
