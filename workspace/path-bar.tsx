@@ -36,7 +36,7 @@ export function PathBar({ homeHref, homeLabel = 'Home', title, path = [], childr
         <nav aria-label="Where you are" className="flex min-w-0 items-center gap-0.5">
           {path.map((x, i) => (
             <Fragment key={x.key}>
-              {i ? <span aria-hidden className={cn('shrink-0 text-[13px] text-border', path[i - 1].wide && 'max-md:hidden')}>/</span> : null}
+              {i ? <span aria-hidden className={cn('shrink-0 text-[13px] text-border', (x.wide || path.slice(0, i).every(p => p.wide)) && 'max-md:hidden')}>/</span> : null}
               <span className={cn('flex min-w-0', i === path.length - 1 ? 'shrink-[1]' : 'shrink-[3]', x.wide && 'max-md:hidden')}>{x.part}</span>
             </Fragment>
           ))}

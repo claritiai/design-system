@@ -21,14 +21,14 @@ export function RecordTable({ columns, groups, className }: {
   const grid = { gridTemplateColumns: `minmax(9rem,1.1fr) ${columns.slice(1).map(c => (c.narrow ? '7.5rem' : 'minmax(0,2fr)')).join(' ')} 2.25rem` };
   return (
     <div role="table" className={cn('overflow-visible rounded-surface border border-border bg-card', className)}>
-      <div role="row" style={grid} className="hidden gap-3 rounded-t-surface bg-muted/60 px-3 py-2 text-[12px] text-muted-foreground sm:grid">
+      <div role="row" style={grid} className="gap-3 rounded-t-surface bg-muted/60 px-3 py-2 text-[12px] text-muted-foreground max-sm:sr-only sm:grid">
         {columns.map((c, i) => <span key={i} role="columnheader" className={c.narrow ? 'text-right' : undefined}>{c.label}</span>)}
         <span role="columnheader"><span className="sr-only">More</span></span>
       </div>
       {groups.map((g, gi) => (
         <div key={g.key} role="rowgroup" className="group/table">
           <div className={cn('flex items-center gap-2 border-t border-border bg-muted/35 px-3 py-1.5 text-[12.5px]', !gi && 'max-sm:rounded-t-surface max-sm:border-t-0')}>
-            <span className="flex min-w-0 items-center font-semibold text-foreground">{g.title}</span>
+            <span className="flex min-w-0 items-center font-semibold text-foreground [overflow-wrap:anywhere]">{g.title}</span>
             {g.meta ? <span className="min-w-0 truncate text-muted-foreground">{g.meta}</span> : null}
             {g.actions ? <span className="ml-auto flex shrink-0 items-center">{g.actions}</span> : null}
           </div>
@@ -37,10 +37,10 @@ export function RecordTable({ columns, groups, className }: {
               <div role="row" style={grid} className="relative flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2.5 sm:grid">
                 <div role="cell" className="flex min-w-0 items-center gap-2.5 text-[13.5px] font-medium text-foreground max-sm:basis-[calc(100%-3rem)]">
                   {r.icon ? <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-control bg-muted text-muted-foreground [&_svg]:size-4">{r.icon}</span> : null}
-                  <span className="min-w-0 flex-1">{r.name}</span>
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{r.name}</span>
                 </div>
                 {r.cells.map((c, i) => (
-                  <div key={i} role="cell" className={cn('min-w-0 text-[12.5px] text-foreground max-sm:order-2', columns[i + 1]?.narrow ? 'sm:text-right' : 'max-sm:basis-full')}>{c}</div>
+                  <div key={i} role="cell" className={cn('min-w-0 text-[12.5px] text-foreground [overflow-wrap:anywhere] max-sm:order-2', columns[i + 1]?.narrow ? 'sm:text-right' : 'max-sm:basis-full')}>{c}</div>
                 ))}
                 <div role="cell" className="flex justify-end max-sm:order-1">{r.actions}</div>
               </div>

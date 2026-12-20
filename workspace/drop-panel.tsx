@@ -25,6 +25,9 @@ export function keepInside(left: number, width: number, room: number, margin = M
   return over > 0 ? -Math.min(over, left - margin) : 0;
 }
 
+/** A list a control in the panel opens is drawn on the page itself (SelectContent), yet a click in it is one in the panel. */
+const inOwnList = (t: EventTarget | null) => t instanceof Element && !!t.closest('[data-slot="select-content"]');
+
 export function DropPanel({ label, children, look = 'outline', strong, align = 'start', width = 280, title, onOpen, className, 'aria-label': ariaLabel }: {
   label: ReactNode;
   /** What the panel holds; a function is given `close`. */
@@ -43,13 +46,19 @@ export function DropPanel({ label, children, look = 'outline', strong, align = '
 }) {
   const [open, setOpen] = useState(false), [shift, setShift] = useState(0);
   const root = useRef<HTMLSpanElement>(null), panel = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-  useDismissOnOutsideClick(open, root, () => { if (panel.current?.contains(document.activeElement)) button.current?.focus(); close(); });
+  // the keyboard goes back to the button, unless what closed the panel has put it somewhere else
+  const close = useCallback(() => { if (panel.current?.contains(document.activeElement)) button.current?.focus(); setOpen(false); }, []);
+  useDismissOnOutsideClick(open, root, close, inOwnList);
   useLayoutEffect(() => {
-    if (!open) { setShift(0); return; }
-    const r = panel.current?.getBoundingClientRect();
-    if (r) setShift(keepInside(r.left, r.width, window.innerWidth));
-  }, [open]);
+    if (!open) return;
+    const place = () => {
+      const at = root.current?.getBoundingClientRect(), w = panel.current?.offsetWidth;
+      if (at && w) setShift(keepInside(align === 'end' ? at.right - w : at.left, w, window.innerWidth));
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open, align]);
   return (
     <span ref={root} className={cn('relative inline-flex min-w-0', className)}>
       <button ref={button} type="button" aria-expanded={open} aria-label={ariaLabel} title={title}

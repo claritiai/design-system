@@ -4,7 +4,7 @@
 // to stands under the card (`StatTiles`). The one shown is renamed in place with the pencil. With one design there is
 // nothing to open.
 import { ChevronDown } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 import { NameEdit } from './name-edit';
 
@@ -29,7 +29,17 @@ export function OptionPicker({ options, value, onPick, onRename, none = 'None sh
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
   const now = options.find(o => o.key === value) ?? null, more = now ? options.length > 1 : options.length > 0;
+  // the list goes as it closes, and the button that opened it goes with the last one to pick: the card keeps the keyboard
+  const close = () => { card.current?.focus(); setOpen(false); };
+  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], rows = [...e.currentTarget.querySelectorAll('button')];
+    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+    if (!step || at < 0) return;
+    e.preventDefault();
+    rows[(at + step + rows.length) % rows.length].focus();
+  };
   const lines = (o: PickerOption, listed: boolean) => (
     <>
       {listed && o.totals ? <span className="block truncate text-[12px] leading-snug tabular-nums text-foreground/80">{o.totals}</span> : null}
@@ -41,13 +51,13 @@ export function OptionPicker({ options, value, onPick, onRename, none = 'None sh
     </>
   );
   return (
-    <div className={cn('rounded-surface border border-border bg-card', className)}
-      onKeyDown={e => { if (open && e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}>
+    <div ref={card} tabIndex={-1} className={cn('rounded-surface border border-border bg-card outline-none', className)}
+      onKeyDown={e => { if (open && e.key === 'Escape') { e.stopPropagation(); close(); } }}>
       <div className="flex items-start gap-2 px-3 py-2.5">
         <div className="min-w-0 flex-1">
           {now ? (
             <>
-              <NameEdit name={now.name} label={`Rename ${now.name}`} className="text-[13.5px] font-semibold text-foreground"
+              <NameEdit key={now.key} name={now.name} label={`Rename ${now.name}`} className="text-[13.5px] font-semibold text-foreground"
                 onRename={onRename ? n => onRename(now.key, n) : undefined} />
               {lines(now, false)}
             </>
@@ -62,9 +72,9 @@ export function OptionPicker({ options, value, onPick, onRename, none = 'None sh
         ) : null}
       </div>
       {open && more ? (
-        <div role="radiogroup" aria-label={label} className="flex max-h-[min(22rem,50vh)] flex-col gap-0.5 overflow-y-auto border-t border-border p-1.5">
+        <div role="group" aria-label={label} onKeyDown={keys} className="flex max-h-[min(22rem,50vh)] flex-col gap-0.5 overflow-y-auto border-t border-border p-1.5">
           {options.map(o => (
-            <button key={o.key} type="button" role="radio" aria-checked={o === now} onClick={() => { setOpen(false); if (o !== now) onPick(o.key); }}
+            <button key={o.key} type="button" aria-current={o === now || undefined} onClick={() => { close(); if (o !== now) onPick(o.key); }}
               className={cn('flex flex-col rounded-control px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50', o === now ? 'bg-muted' : 'hover:bg-muted/60')}>
               <span className="block max-w-full truncate text-[13px] font-medium text-foreground">{o.name}</span>
               {lines(o, true)}

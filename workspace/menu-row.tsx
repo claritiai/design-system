@@ -7,13 +7,14 @@ import type { ReactNode } from 'react';
 import { cn } from '../shell/cn';
 
 /** done: a tick; needs: it waits for the person (amber); here: the one open now; a number: its place in order; none: the
- *  room of a mark, so names line up. Left out, no room is taken. */
+ *  room of a mark, so names line up. Left out, no room is taken. A screen reader hears what done and needs mean (`here` is
+ *  the row's `active`). */
 export type MenuMark = 'done' | 'needs' | 'here' | 'none' | number;
 
 function Mark({ mark }: { mark: MenuMark }) {
   const box = 'mt-px grid size-[18px] shrink-0 place-items-center rounded-full text-[10.5px] font-semibold tabular-nums';
-  if (mark === 'done') return <span aria-hidden className={cn(box, 'bg-status-pass-bg text-status-pass')}><Check className="size-3" strokeWidth={2.4} /></span>;
-  if (mark === 'needs') return <span aria-hidden className={cn(box, 'border border-status-warn-border bg-status-warn-bg text-status-warn')}>!</span>;
+  if (mark === 'done') return <span className={cn(box, 'bg-status-pass-bg text-status-pass')}><Check aria-hidden className="size-3" strokeWidth={2.4} /><span className="sr-only">Done: </span></span>;
+  if (mark === 'needs') return <span className={cn(box, 'border border-status-warn-border bg-status-warn-bg text-status-warn')}><span aria-hidden>!</span><span className="sr-only">Needs a look: </span></span>;
   if (mark === 'here') return <span aria-hidden className={cn(box, 'text-foreground')}><Check className="size-3.5" strokeWidth={2.2} /></span>;
   if (mark === 'none') return <span aria-hidden className={box} />;
   return <span aria-hidden className={cn(box, 'border border-border text-muted-foreground')}>{mark}</span>;
