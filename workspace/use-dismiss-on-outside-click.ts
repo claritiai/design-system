@@ -22,7 +22,7 @@ export function useDismissOnOutsideClick(
       onDismiss();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;   // handled already: a list open in front closes alone
       // Marked as handled, so a dialog open over the page stays open: only this closes.
       e.preventDefault();
       onDismiss();
