@@ -24,6 +24,7 @@ export { PropRow, type PropRowProps } from './prop-row';
 export { UtilizationBar } from './utilization-bar';
 export { getUtilizationColor, getUtilizationStrokeColor, getUtilizationTextColor } from './utilization-colors';
 export { UtilizationList, type UtilizationRow } from './utilization-list';
+export { InputGroup, InputRow, InputSource, InputText, type InputSourceKind } from './input-row';
 export {
   RATIO_NOISE, UTILIZATION_BANDS, utilizationBand, utilizationPercent, utilizationPercentText, utilizationRatioText, type UtilizationBand,
 } from './utilization-percent';
