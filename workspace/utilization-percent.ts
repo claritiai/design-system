@@ -33,3 +33,19 @@ export function utilizationPercentText(ratio: number, places = 0): string {
 export function utilizationRatioText(ratio: number, places = 2): string {
   return (percentAt(ratio, places - 2) / 100).toFixed(places);
 }
+
+/** How near its limit a part of a 3D view is, in the steps it is drawn in (viewer.css `--use-*`, docs/3d.md "Utilisation
+ *  in the scene"), with the words its legend gives them: the nearest to its limit last, then what is over it. */
+export type UtilizationBand = 'low' | 'mid' | 'high' | 'over';
+export const UTILIZATION_BANDS: readonly { key: UtilizationBand; label: string; colour: string }[] = [
+  { key: 'low', label: 'Under 60%', colour: '--use-low' },
+  { key: 'mid', label: '60 to 89%', colour: '--use-mid' },
+  { key: 'high', label: '90 to 100%', colour: '--use-high' },
+  { key: 'over', label: 'Over 100%', colour: '--use-over' },
+];
+
+/** The step of a utilisation ratio (0.742 = 74.2 %), by the percent it reads, so the colour and the number agree. */
+export function utilizationBand(ratio: number): UtilizationBand {
+  const p = utilizationPercent(ratio);
+  return p < 60 ? 'low' : p < 90 ? 'mid' : p <= 100 ? 'high' : 'over';
+}

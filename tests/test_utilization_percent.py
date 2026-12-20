@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKSPACE = ROOT / "workspace"
 #: The parts that show a utilisation as a percent or a ratio.
 PARTS = ["results-tab-panel.tsx", "docked-results.tsx", "demand-capacity-bar.tsx", "heatstrip.tsx", "radial-gauge.tsx",
-         "utilization-bar.tsx", "results-parts.tsx"]
+         "utilization-bar.tsx", "utilization-list.tsx", "results-parts.tsx"]
 #: Ratio and the text it reads: as a percent to one place, as a ratio to two and to three places.
 TEXT_CASES = [
     (0.883, "88.3", "0.88", "0.883"),
@@ -54,7 +54,7 @@ def run(script):
             raise AssertionError("node is not on the path: set it up in the workflow (actions/setup-node)")
         raise unittest.SkipTest("no node to run the function with")
     module = (WORKSPACE / "utilization-percent.ts").as_uri()
-    names = "utilizationPercent, utilizationPercentText, utilizationRatioText, RATIO_NOISE"
+    names = "utilizationPercent, utilizationPercentText, utilizationRatioText, utilizationBand, UTILIZATION_BANDS, RATIO_NOISE"
     source = f"import {{ {names} }} from {json.dumps(module)};\n{script}"
     out = subprocess.run([node, "--input-type=module", "-e", source], capture_output=True, text=True, cwd=ROOT)
     if out.returncode:
@@ -108,6 +108,16 @@ class UtilizationPercent(unittest.TestCase):
             console.log(JSON.stringify(bad));
         """)
         self.assertEqual(bad, [])
+
+    def test_a_parts_colour_agrees_with_the_percent_it_reads(self):
+        # 59.4 reads 59 and 59.6 reads 60; 100.1 reads 101, over its limit. Each step has its colour in viewer.css.
+        ratios = [0, 0.594, 0.596, 0.894, 0.896, 1, 1 + 1e-12, 1.001]
+        got = run(f"console.log(JSON.stringify([{json.dumps(ratios)}.map(utilizationBand), UTILIZATION_BANDS]))")
+        self.assertEqual(got[0], ["low", "low", "mid", "mid", "high", "high", "high", "over"])
+        css = (ROOT / "viewer.css").read_text(encoding="utf-8")
+        for band in got[1]:
+            self.assertEqual(band["colour"], f"--use-{band['key']}")
+            self.assertIn(f"  {band['colour']}:", css)
 
     def test_every_part_takes_the_percent_from_the_rule(self):
         for name in PARTS:

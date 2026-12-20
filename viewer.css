@@ -49,6 +49,13 @@
   --check-held: var(--check-fine);
   --check-not-held: var(--check-needs-you);
 
+  /* utilisation: how near its limit a part is, in steps of one blue, the nearest the furthest from the ground (so the
+     steps turn round in dark). Over its limit is not a step of it: it is something to look at */
+  --use-low: #7fb2ea;
+  --use-mid: #2f78c9;
+  --use-high: #143f7a;
+  --use-over: var(--check-needs-you);
+
   /* evidence basis: one muted hue per basis, so it reads as provenance, never as a second
      rating (certified by one body, by another, an assessment, a named test, guidance, a
      standard, a datasheet, an unnamed source, unknown) */
@@ -140,6 +147,9 @@
   --model-shade: var(--c-line);
   --viewer-grid-major: #2e2e2e;
   --viewer-grid-minor: #222222;
+  --use-low: #2f66a3;
+  --use-mid: #5a9fe6;
+  --use-high: #b9dbff;
   --basis-ul: #7fb0d0;
   --basis-ifcc: #7fc0a8;
   --basis-as: #af9dd6;
