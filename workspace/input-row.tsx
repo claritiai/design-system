@@ -6,7 +6,7 @@
  * changed since the design ran says so under its label in the amber of a default to review, with what it was. Layout
  * only: the app passes every label, value, source and note, and keeps the rules of what may change.
  */
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { MessageSquare, Pencil } from 'lucide-react';
 import { cn } from '../shell/cn';
 
@@ -42,7 +42,7 @@ export function InputSource({ kind, title, children, className }: {
 /** How a value stands besides its source: changed and not run yet (a filled amber dot), or a note on it (a ring). */
 function Note({ filled, children }: { filled?: boolean; children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] leading-[15px] text-assumed">
+    <span className="inline-flex min-w-0 items-center gap-1 text-[11.5px] leading-[15px] text-assumed">
       <span aria-hidden className={cn('inline-block size-1.5 shrink-0 rounded-full', filled ? 'bg-assumed' : 'border-[1.2px] border-assumed')} />
       {children}
     </span>
@@ -92,9 +92,10 @@ export function InputText({ children, title, className }: { children: ReactNode;
 
 /** A heading over a group of inputs, in the pane's quiet weight. */
 export function InputGroup({ title, children, className }: { title?: ReactNode; children: ReactNode; className?: string }) {
+  const titleId = useId();
   return (
-    <section aria-label={typeof title === 'string' ? title : undefined} className={cn('flex flex-col', className)}>
-      {title ? <div className="pb-0.5 text-[12px] font-semibold text-muted-foreground">{title}</div> : null}
+    <section aria-labelledby={title ? titleId : undefined} className={cn('flex flex-col', className)}>
+      {title ? <div id={titleId} className="pb-0.5 text-[12px] font-semibold text-muted-foreground">{title}</div> : null}
       {children}
     </section>
   );
