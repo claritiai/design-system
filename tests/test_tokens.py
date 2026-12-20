@@ -75,6 +75,8 @@ class Viewer(unittest.TestCase):
     # a check's status (docs/3d.md, "A check's status"): the status a product names, drawn in a status role above
     CHECK = {"--check-fine": "--pass", "--check-needs-you": "--warn", "--check-fails": "--fail",
              "--check-out": "--viewer-muted", "--check-held": "--check-fine", "--check-not-held": "--check-needs-you"}
+    # how near its limit a part is (docs/3d.md, "Utilisation in the scene"): three steps of one blue, and what is over it
+    USE = ("--use-low", "--use-mid", "--use-high")
 
     def setUp(self):
         blocks = build.blocks((ROOT / "viewer.css").read_text(encoding="utf-8"))
@@ -114,12 +116,30 @@ class Viewer(unittest.TestCase):
             with self.subTest(role=role):
                 self.assertIn(f"| `{role.removeprefix('--check-')}` |", docs)
 
+    def test_utilisation_steps_go_away_from_the_ground_in_both_themes(self):
+        # the nearest to its limit stands out most: darker step by step on the light ground, lighter on the dark one
+        def light_of(colour):
+            r, g, b = (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+            return 0.2126 * r ** 2.2 + 0.7152 * g ** 2.2 + 0.0722 * b ** 2.2
+        low, mid, high = (light_of(self.light[r]) for r in self.USE)
+        self.assertTrue(low > mid > high)
+        low, mid, high = (light_of(self.dark[r]) for r in self.USE)
+        self.assertTrue(low < mid < high)
+        # one with no utilisation has no hue and stands back: nearer the ground than the middle step
+        for theme, back in ((self.light, lambda none, mid: none > mid), (self.dark, lambda none, mid: none < mid)):
+            none = theme["--use-none"]
+            channels = [int(none[i:i + 2], 16) for i in (1, 3, 5)]
+            self.assertLess(max(channels) - min(channels), 24)
+            self.assertTrue(back(light_of(none), light_of(theme["--use-mid"])))
+        self.assertEqual(self.light["--use-over"], "var(--check-needs-you)")
+        self.assertNotIn("--use-over", self.dark)
+
     def test_scene_roles_are_colours_and_never_the_accent(self):
         light, dark = build.themes(CSS)
         accents = {light["accent"], dark["accent"]}
         for theme in (self.light, self.dark):
             for role, value in theme.items():
-                if role in self.ALIASED or role in self.MODEL or role in self.CHECK:
+                if role in self.ALIASED or role in self.MODEL or role in self.CHECK or role == "--use-over":
                     continue
                 with self.subTest(role=role):
                     self.assertRegex(value, COLOUR)

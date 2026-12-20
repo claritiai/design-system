@@ -23,7 +23,10 @@ export { ASSUMED_FIELD, DEFAULT_MARK_TEXT, DefaultMark, MarkCount, REQUIRED_FIEL
 export { PropRow, type PropRowProps } from './prop-row';
 export { UtilizationBar } from './utilization-bar';
 export { getUtilizationColor, getUtilizationStrokeColor, getUtilizationTextColor } from './utilization-colors';
-export { RATIO_NOISE, utilizationPercent, utilizationPercentText, utilizationRatioText } from './utilization-percent';
+export { UtilizationList, type UtilizationRow } from './utilization-list';
+export {
+  RATIO_NOISE, UTILIZATION_BANDS, utilizationBand, utilizationPercent, utilizationPercentText, utilizationRatioText, type UtilizationBand,
+} from './utilization-percent';
 export {
   RequirementGroups, ResultBar, ResultCard, ResultChips, ResultConditions, ResultMark, ResultMessages, ResultNote, ResultOptions, ResultVerdict,
   ResultsSubTabs, type RequirementGroup, type ResultCardProps, type ResultChip, type ResultOption, type ResultOptionGroup,
