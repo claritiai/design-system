@@ -8,14 +8,17 @@
 // The 3D view is the frame's: the host passes it as `children` whether the view is open or not, so it is never mounted
 // again; open, it moves into the column's small box and the host leaves its overlays out. The drawing is the product's
 // SVG, the same one its sheet prints: elements marked `data-part` are its parts, picked by a click (or Enter), the one
-// picked outlined. It is drawn for paper, so it sits on white in either theme, as do its marks' swatches. Nothing in
-// the markup runs, loads or leaves its box (quiet-svg.ts), and the words and values are the product's: this lays them out.
+// picked outlined everywhere it is drawn (in an elevation and in a section). It is drawn for paper, so it sits on white in
+// either theme, as do its marks' swatches; it is fitted to the room and enlarged from there, since paper carries smaller
+// words than a screen. Nothing in the markup runs, loads or leaves its box (quiet-svg.ts), and the words and values are
+// the product's: this lays them out.
 import { ChevronLeft, ChevronRight, FileText, Maximize, Minus, PanelLeft, Plus } from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 import { buttonVariants } from './button';
 import { MenuButton, type MenuItem } from './menu-button';
 import { quietSvg } from './quiet-svg';
+import { SegmentedControl } from './segmented-control';
 
 /** A value of a part, against its limit where it has one; `status` colours it ("warn": near or over a limit). */
 export type DetailFact = { label: string; value: ReactNode; status?: 'warn' | 'fail' };
@@ -34,8 +37,16 @@ const COLOUR = /^#[0-9a-f]{3,8}$/i;
 
 /** The drawing's ground and ink: paper, whatever the theme. */
 const PAPER = 'bg-white text-stone-900 ring-1 ring-border';
-/** The paper's padding around the drawing (px, both sides together). */
+/** The paper's padding around the drawing, and the room kept round the paper for its edge (px, both sides together). */
 const PAPER_PAD = 24;
+const ROOM_PAD = 4;
+/** How much a press on a zoom button enlarges the drawing, and the most it is enlarged (1 is the whole of it fitted). */
+const STEP = 1.4;
+const MOST = 12;
+/** How far the pointer moves before a press on the drawing drags it rather than picks a part (px). */
+const DRAG = 4;
+/** How near a part a click picks it: fitted to the room, a part may be drawn a few pixels small (px). */
+const NEAR = 8;
 
 function Swatch({ k }: { k: DetailKey }) {
   const fill = k.fill && COLOUR.test(k.fill) ? k.fill : '#eeece8';
@@ -59,7 +70,19 @@ function Swatch({ k }: { k: DetailKey }) {
 const ICON = cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'size-7 text-muted-foreground hover:text-foreground');
 const ZOOM = 'grid size-6 place-items-center rounded-tight border border-border bg-card text-foreground shadow-sm hover:bg-muted';
 
-/** The drawing: the product's SVG fitted to the room, its parts picked by a click or Enter, the one picked outlined. */
+/** Zoom in, zoom out and fit, one over the other in the corner of what they zoom. */
+function ZoomButtons({ onIn, onOut, onFit, fit, className }: { onIn: () => void; onOut: () => void; onFit: () => void; fit: string; className?: string }) {
+  return (
+    <div className={cn('absolute z-10 flex flex-col gap-1', className)}>
+      <button type="button" aria-label="Zoom in" title="Zoom in" onClick={onIn} className={ZOOM}><Plus aria-hidden className="size-3.5" /></button>
+      <button type="button" aria-label="Zoom out" title="Zoom out" onClick={onOut} className={ZOOM}><Minus aria-hidden className="size-3.5" /></button>
+      <button type="button" aria-label={fit} title={fit} onClick={onFit} className={ZOOM}><Maximize aria-hidden className="size-3.5" /></button>
+    </div>
+  );
+}
+
+/** The drawing: the product's SVG fitted to the room, its parts picked by a click or Enter, the one picked outlined; a
+ *  pinch, ctrl and the wheel or the buttons enlarge it where they point, and a drag moves it once it is larger than its room. */
 function Drawing({ svg, parts, picked, onPick, label }: {
   svg: string; parts: readonly DetailPart[]; picked?: string; onPick?: (id: string) => void; label: string;
 }) {
@@ -76,7 +99,7 @@ function Drawing({ svg, parts, picked, onPick, label }: {
     const el = room.current;
     if (!el || !ratio) { setFit(null); return; }
     const size = () => {
-      const w = el.clientWidth - PAPER_PAD, h = el.clientHeight - PAPER_PAD;
+      const w = el.offsetWidth - PAPER_PAD - ROOM_PAD, h = el.offsetHeight - PAPER_PAD - ROOM_PAD;
       if (w > 0 && h > 0) { const s = Math.min(w, h * ratio); setFit({ w: s + PAPER_PAD, h: s / ratio + PAPER_PAD }); }
     };
     size();
@@ -84,6 +107,49 @@ function Drawing({ svg, parts, picked, onPick, label }: {
     ro.observe(el);
     return () => ro.disconnect();
   }, [ratio]);
+  // enlarged: what is under the pointer (or in the middle, for a button) stays where it is
+  const [size, setSize] = useState(1);
+  const held = useRef<{ x: number; y: number; fx: number; fy: number } | null>(null);
+  useLayoutEffect(() => { setSize(1); }, [html]);
+  const enlarge = useCallback((by: number, at?: { x: number; y: number }) => {
+    const el = room.current, paper = host.current?.getBoundingClientRect();
+    if (!el || !paper?.width) return;
+    const r = el.getBoundingClientRect(), { x, y } = at ?? { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    held.current = { x, y, fx: (x - paper.left) / paper.width, fy: (y - paper.top) / paper.height };
+    setSize(s => Math.min(MOST, Math.max(1, s * by)));
+  }, []);
+  useLayoutEffect(() => {
+    const el = room.current, paper = host.current?.getBoundingClientRect(), h = held.current;
+    held.current = null;
+    if (!el || !paper || !h) return;
+    el.scrollLeft += paper.left + h.fx * paper.width - h.x;
+    el.scrollTop += paper.top + h.fy * paper.height - h.y;
+  }, [size]);
+  useEffect(() => {        // the wheel alone scrolls, as everywhere; React's own listener could not keep the page from zooming
+    const el = room.current;
+    if (!el || !html) return;
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      enlarge(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.01), { x: e.clientX, y: e.clientY });
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  }, [html, enlarge]);
+  // dragged by the mouse (a finger scrolls it already); the click that ends a drag picks nothing
+  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
+  const press = (e: PointerEvent) => {
+    const el = room.current;
+    drag.current = el && size > 1 && e.button === 0 && e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop, moved: false } : null;
+  };
+  const move = (e: PointerEvent) => {
+    const d = drag.current, el = room.current;
+    if (!d || !el || !(e.buttons & 1)) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < DRAG) return;
+    if (!d.moved) { d.moved = true; el.setPointerCapture(e.pointerId); }
+    el.scrollLeft = d.left + d.x - e.clientX;
+    el.scrollTop = d.top + d.y - e.clientY;
+  };
   const titles = useMemo(() => new Map(parts.map(p => [p.id, p.title])), [parts]);
   const whole = parts[0]?.id;
   useLayoutEffect(() => {
@@ -94,22 +160,26 @@ function Drawing({ svg, parts, picked, onPick, label }: {
     root.style.width = '100%';
     root.style.height = '100%';
     root.style.overflow = 'visible';
-    root.querySelector('[data-detail-pick]')?.remove();
+    root.querySelectorAll('[data-detail-pick]').forEach(x => x.remove());
+    const named = new Set<string>();       // a part drawn twice is one stop of the keyboard, where it is first
     for (const el of Array.from(root.querySelectorAll<SVGGraphicsElement>('[data-part]'))) {
       const id = el.getAttribute('data-part') ?? '';
       if (!titles.has(id)) continue;
+      el.style.cursor = 'pointer';
+      el.style.outline = 'none';
+      if (named.has(id)) continue;
+      named.add(id);
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', titles.get(id)!);
       el.setAttribute('aria-pressed', String(id === picked));
-      el.style.cursor = 'pointer';
-      el.style.outline = 'none';
     }
-    const on = picked && picked !== whole ? root.querySelector<SVGGraphicsElement>(`[data-part="${CSS.escape(picked)}"]`) : null;
-    const to = root.getScreenCTM()?.inverse(), from = on?.getScreenCTM();
-    if (on && to && from) {
+    const to = root.getScreenCTM()?.inverse();
+    for (const on of picked && picked !== whole ? Array.from(root.querySelectorAll<SVGGraphicsElement>(`[data-part="${CSS.escape(picked)}"]`)) : []) {
+      const from = on.getScreenCTM(), o = on.getBBox();
+      if (!to || !from || !(o.width || o.height)) continue;
       // its box in the drawing's own units, wherever the groups it is in put it
-      const o = on.getBBox(), m = to.multiply(from);
+      const m = to.multiply(from);
       const at = [[o.x, o.y], [o.x + o.width, o.y], [o.x, o.y + o.height], [o.x + o.width, o.y + o.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
       const x = Math.min(...at.map(p => p.x)), y = Math.min(...at.map(p => p.y));
       const b = { x, y, width: Math.max(...at.map(p => p.x)) - x, height: Math.max(...at.map(p => p.y)) - y };
@@ -129,25 +199,36 @@ function Drawing({ svg, parts, picked, onPick, label }: {
       root.appendChild(r);
     }
   }, [html, picked, titles, whole, label]);
-  const pickFrom = (t: EventTarget | null) => {
-    const el = (t as Element | null)?.closest?.('[data-part]');
-    const id = el?.getAttribute('data-part');
-    if (id && titles.has(id)) onPick?.(id);
+  const partOf = (t: EventTarget | null) => (t as Element | null)?.closest?.('[data-part]')?.getAttribute('data-part') ?? '';
+  /** The part clicked; beside every part but the unit itself, the nearest one within reach. */
+  const pickAt = (t: EventTarget | null, x: number, y: number) => {
+    let id = partOf(t), least = NEAR;
+    if (!titles.has(id) || id === whole) for (const el of Array.from(host.current?.querySelectorAll('svg [data-part]') ?? [])) {
+      const own = el.getAttribute('data-part') ?? '', b = el.getBoundingClientRect();
+      const far = Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
+      if (own !== whole && titles.has(own) && (b.width || b.height) && far < least) { id = own; least = far; }
+    }
+    if (titles.has(id)) onPick?.(id);
   };
   if (!html) return null;
+  const paper = fit ? { width: (fit.w - PAPER_PAD) * size + PAPER_PAD, height: (fit.h - PAPER_PAD) * size + PAPER_PAD } : { width: '100%', height: '100%' };
   return (
-    <div ref={room} className="flex h-full w-full items-center justify-center">
-      <div ref={host} className={cn('overflow-hidden rounded-tight p-3 shadow-sm [&_[data-part]:focus-visible]:opacity-80', PAPER)}
-        style={fit ? { width: fit.w, height: fit.h } : { width: '100%', height: '100%' }}
-        onClick={e => pickFrom(e.target)}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFrom(e.target); } }}
+    <div className="relative h-full w-full">
+      <div ref={room} className={cn('flex h-full w-full p-0.5', size > 1 ? 'cursor-grab overflow-auto active:cursor-grabbing' : 'overflow-hidden')}
+        onPointerDown={press} onPointerMove={move}>
+        <div ref={host} className={cn('m-auto shrink-0 overflow-hidden rounded-tight p-3 shadow-sm [&_[data-part]:focus-visible]:opacity-80', PAPER)}
+        style={paper}
+        onClick={e => { if (!drag.current?.moved) pickAt(e.target, e.clientX, e.clientY); }}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const id = partOf(e.target); if (titles.has(id)) onPick?.(id); } }}
         // the product's markup, only what quiet-svg.ts names of it
         dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
+      <ZoomButtons className="right-1.5 top-1.5" fit="Fit the drawing" onIn={() => enlarge(STEP)} onOut={() => enlarge(1 / STEP)} onFit={() => setSize(1)} />
     </div>
   );
 }
 
-export function DetailView({ open, children, back, nav, title, sub, sheets = [], drawing, loading, parts = [], picked, onPick,
+export function DetailView({ open, children, back, nav, title, sub, drawn, sheets = [], drawing, loading, parts = [], picked, onPick,
   keys = [], hint, zoom, className }: {
   open: boolean;
   /** The 3D view, always: full size while the detail view is shut, in the column's small box while it is open. */
@@ -158,6 +239,9 @@ export function DetailView({ open, children, back, nav, title, sub, sheets = [],
   nav?: { label: string; sub?: string; onPrev?: () => void; onNext?: () => void; prevLabel?: string; nextLabel?: string };
   title: ReactNode;
   sub?: ReactNode;
+  /** The drawings there are of this unit, one per product on it, where there are two or more: each product draws its own,
+   *  and the one shown is picked here. */
+  drawn?: { options: readonly { value: string; label: string }[]; value: string; onChange: (value: string) => void };
   /** The unit's sheets, each opened in a tab of its own: one per product on it, then everything on it. */
   sheets?: readonly MenuItem[];
   /** The product's drawing of the unit (SVG markup); none yet: `loading` says why. */
@@ -222,16 +306,19 @@ export function DetailView({ open, children, back, nav, title, sub, sheets = [],
       ) : null}
       {open ? (
         <section aria-label="Detail" className="flex min-w-0 flex-1 flex-col bg-card">
-          <div className="flex min-h-11 items-center gap-2.5 border-b border-border px-3.5 py-1.5">
-            <div className="min-w-0 flex-1">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-border px-3.5 py-1.5">
+            <div className="min-w-32 flex-1">
               <h2 className="m-0 truncate text-[13px] font-semibold text-foreground">{title}</h2>
               {sub ? <p className="m-0 truncate text-[11.5px] text-muted-foreground">{sub}</p> : null}
             </div>
+            {drawn && drawn.options.length > 1 ? (
+              <SegmentedControl size="sm" aria-label="Drawing of" options={drawn.options} value={drawn.value} onChange={drawn.onChange} />
+            ) : null}
             {sheets.length ? (
               <MenuButton label={<><FileText aria-hidden className="size-3.5" />Sheets</>} items={sheets} side="bottom" align="end" size="sm" />
             ) : null}
           </div>
-          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto px-4 py-3">
+          <div className="flex min-h-0 flex-1 items-center justify-center px-4 py-3">
             {drawing ? <Drawing svg={drawing} parts={parts} picked={part?.id} onPick={onPick} label={typeof title === 'string' ? title : 'Drawing'} />
               : <p className="m-0 text-[12.5px] text-muted-foreground">{loading}</p>}
           </div>
@@ -269,13 +356,7 @@ export function DetailView({ open, children, back, nav, title, sub, sheets = [],
         open && !shown && 'invisible')}
         style={open ? DETAIL_MINI : undefined} title={shown ? 'Drag to turn' : undefined}>
         {children}
-        {shown && zoom ? (
-          <div className="absolute bottom-1.5 right-1.5 z-10 flex flex-col gap-1">
-            <button type="button" aria-label="Zoom in" title="Zoom in" onClick={zoom.onIn} className={ZOOM}><Plus aria-hidden className="size-3.5" /></button>
-            <button type="button" aria-label="Zoom out" title="Zoom out" onClick={zoom.onOut} className={ZOOM}><Minus aria-hidden className="size-3.5" /></button>
-            <button type="button" aria-label="Fit the selection" title="Fit the selection" onClick={zoom.onFit} className={ZOOM}><Maximize aria-hidden className="size-3.5" /></button>
-          </div>
-        ) : null}
+        {shown && zoom ? <ZoomButtons {...zoom} fit="Fit the selection" className="bottom-1.5 right-1.5" /> : null}
       </div>
     </div>
   );
