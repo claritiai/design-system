@@ -125,6 +125,12 @@ class Viewer(unittest.TestCase):
         self.assertTrue(low > mid > high)
         low, mid, high = (light_of(self.dark[r]) for r in self.USE)
         self.assertTrue(low < mid < high)
+        # one with no utilisation has no hue and stands back: nearer the ground than the middle step
+        for theme, back in ((self.light, lambda none, mid: none > mid), (self.dark, lambda none, mid: none < mid)):
+            none = theme["--use-none"]
+            channels = [int(none[i:i + 2], 16) for i in (1, 3, 5)]
+            self.assertLess(max(channels) - min(channels), 24)
+            self.assertTrue(back(light_of(none), light_of(theme["--use-mid"])))
         self.assertEqual(self.light["--use-over"], "var(--check-needs-you)")
         self.assertNotIn("--use-over", self.dark)
 
