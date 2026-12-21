@@ -11,7 +11,8 @@
 // picked outlined everywhere it is drawn (in an elevation and in a section). It is drawn for paper, so it sits on white in
 // either theme, as do its marks' swatches; it is fitted to the room and enlarged from there, since paper carries smaller
 // words than a screen. Nothing in the markup runs, loads or leaves its box (quiet-svg.ts), and the words and values are
-// the product's: this lays them out.
+// the product's: this lays them out. What the page keeps over the view's right edge (the frame's chip that brings a
+// hidden pane back, half way down) is given as `right`, and the drawing and its keys keep clear of it.
 import { ChevronLeft, ChevronRight, FileText, Maximize, Minus, PanelLeft, Plus } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
@@ -230,7 +231,7 @@ function Drawing({ svg, parts, picked, onPick, label }: {
 }
 
 export function DetailView({ open, children, back, nav, title, sub, drawn, sheets = [], drawing, loading, parts = [], picked, onPick,
-  keys = [], hint, zoom, className }: {
+  keys = [], hint, zoom, right, className }: {
   open: boolean;
   /** The 3D view, always: full size while the detail view is shut, in the column's small box while it is open. */
   children: ReactNode;
@@ -257,6 +258,9 @@ export function DetailView({ open, children, back, nav, title, sub, drawn, sheet
   hint?: ReactNode;
   /** The small 3D view's zoom, as buttons over it (it also turns and zooms as the full view does). */
   zoom?: { onIn: () => void; onOut: () => void; onFit: () => void };
+  /** Pixels kept clear on the view's right beside the drawing and its keys (the chip that brings a hidden pane back);
+   *  none by default. */
+  right?: number;
   className?: string;
 }) {
   const [column, setColumn] = useState(true);
@@ -319,12 +323,14 @@ export function DetailView({ open, children, back, nav, title, sub, drawn, sheet
               <MenuButton label={<><FileText aria-hidden className="size-3.5" />Sheets</>} items={sheets} side="bottom" align="end" size="sm" />
             ) : null}
           </div>
-          <div className="flex min-h-0 flex-1 items-center justify-center px-4 py-3">
+          <div className="flex min-h-0 flex-1 items-center justify-center px-4 py-3"
+            style={right ? { paddingRight: Math.max(16, right + 4) } : undefined}>
             {drawing ? <Drawing svg={drawing} parts={parts} picked={part?.id} onPick={onPick} label={typeof title === 'string' ? title : 'Drawing'} />
               : <p className="m-0 text-[12.5px] text-muted-foreground">{loading}</p>}
           </div>
           {keys.length || hint ? (
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-3.5 pb-2.5 text-[12px] text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-3.5 pb-2.5 text-[12px] text-muted-foreground"
+              style={right ? { paddingRight: Math.max(14, right) } : undefined}>
               {keys.map((k, i) => <span key={i} className="inline-flex items-center gap-1.5"><Swatch k={k} />{k.label}</span>)}
               {hint ? <span>{hint}</span> : null}
             </div>
