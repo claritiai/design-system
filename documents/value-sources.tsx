@@ -4,8 +4,16 @@
 // The view places the links (useValueSource, value-source.ts); the app passes the documents this person may open.
 import { FileText } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { pdfPage, type PdfFile } from './pdf-page.mjs';
 import { PdfView } from './pdf-view';
-import { sourcePage, SourceLinks, type SourceDocs, type SourceLink } from './value-source';
+import { SourceLinks, type SourceDocs, type SourceLink, type SourceRef } from './value-source';
+
+/** The PDF page a value's source opens at, and what to call it; null for a document not held or a page it does not have. */
+export function sourcePage(ref: SourceRef, docs: SourceDocs): { file: PdfFile; page: number; label: string; printed: string | null } | null {
+  const doc = Object.hasOwn(docs, ref.tag) ? docs[ref.tag] : null;
+  const page = doc && pdfPage(ref.page, doc.rule);
+  return doc && page ? { file: doc.file, page, label: `${doc.name} p.${ref.page}`, printed: ref.printed ?? null } : null;
+}
 
 type Opened = NonNullable<ReturnType<typeof sourcePage>>;
 

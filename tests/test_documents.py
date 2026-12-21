@@ -39,7 +39,10 @@ class Documents(unittest.TestCase):
                 self.assertEqual(sorted(s for s in sources(path) if s not in ALLOWED and not s.startswith("./")), [])
 
     def test_the_hook_loads_no_pdf_reader(self):
+        # The page rule's types only, which a build drops: an app's test runner may not read .mjs.
+        text = (DOCUMENTS / "value-source.ts").read_text()
         self.assertEqual(sorted(sources(DOCUMENTS / "value-source.ts")), ["./pdf-page.mjs", "react"])
+        self.assertIn("import type { PageRule, PdfFile } from './pdf-page.mjs';", text)
         self.assertEqual(sources(DOCUMENTS / "pdf-page.mjs"), [])
 
     @unittest.skipUnless(shutil.which("node"), "needs Node")
