@@ -41,6 +41,9 @@ const PAPER = 'bg-white text-stone-900 ring-1 ring-border';
 /** The paper's padding around the drawing, and the room kept round the paper for its edge (px, both sides together). */
 const PAPER_PAD = 24;
 const ROOM_PAD = 4;
+/** The room the zoom buttons take at the drawing's right (px: their width and the gap to the edge), kept clear on both
+ *  sides of the paper fitted, so it stays in the middle and its corner is never under them. */
+const ZOOM_ROOM = 34;
 /** How much a press on a zoom button enlarges the drawing, and the most it is enlarged (1 is the whole of it fitted). */
 const STEP = 1.4;
 const MOST = 12;
@@ -100,7 +103,7 @@ function Drawing({ svg, parts, picked, onPick, label }: {
     const el = room.current;
     if (!el || !ratio) { setFit(null); return; }
     const size = () => {
-      const w = el.offsetWidth - PAPER_PAD - ROOM_PAD, h = el.offsetHeight - PAPER_PAD - ROOM_PAD;
+      const w = el.offsetWidth - PAPER_PAD - ROOM_PAD - 2 * ZOOM_ROOM, h = el.offsetHeight - PAPER_PAD - ROOM_PAD;
       if (w > 0 && h > 0) { const s = Math.min(w, h * ratio); setFit({ w: s + PAPER_PAD, h: s / ratio + PAPER_PAD }); }
     };
     size();
