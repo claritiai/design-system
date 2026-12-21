@@ -12,11 +12,12 @@
    own local roles after it; it never gives one of these a value. Plain HTML pages and plugins do
    not need this file: they read tokens.css and plugin.css. */
 
-/* The classes of the app shell (shell/) and of the design workspace (workspace/), so an app that imports this file and
-   either folder gets the classes with the components, and the classes of streamdown, which draws a chat answer's
-   markdown (shell/chat-parts.tsx). */
+/* The classes of the app shell (shell/), of the design workspace (workspace/) and of the document parts (documents/), so
+   an app that imports this file and any of those folders gets the classes with the components, and the classes of
+   streamdown, which draws a chat answer's markdown (shell/chat-parts.tsx). */
 @source "./shell";
 @source "./workspace";
+@source "./documents";
 @source "../../streamdown/dist/*.js";
 
 /* A chat step under way shimmers (ChatShimmer). */

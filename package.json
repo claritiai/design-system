@@ -1,8 +1,8 @@
 {
   "name": "@clariti/design-system",
-  "version": "0.46.0",
+  "version": "0.47.0",
   "private": true,
-  "description": "Clariti's colour palette, Tailwind theme, form controls, 3D palette, the shared 3D look (viewer-theme), plugin base, slides, printed reports (their look and the parts a report is laid out with), brand assets, the app shell (sidebar, top bar, chat frame, chat panel and chat parts) and the design workspace (the viewer with its Parameters and Results pane, the parts those panes are built from and the SVG parts of a drawing in the viewer).",
+  "description": "Clariti's colour palette, Tailwind theme, form controls, 3D palette, the shared 3D look (viewer-theme), plugin base, slides, printed reports (their look and the parts a report is laid out with), brand assets, the app shell (sidebar, top bar, chat frame, chat panel and chat parts), the design workspace (the viewer with its Parameters and Results pane, the parts those panes are built from and the SVG parts of a drawing in the viewer) and the document parts (a PDF opened at a page, and the links from values to their pages).",
   "license": "UNLICENSED",
   "repository": "github:claritiai/design-system",
   "files": [
@@ -21,6 +21,7 @@
     "viewer-theme/",
     "shell/",
     "workspace/",
+    "documents/",
     "dist/"
   ],
   "peerDependencies": {
@@ -31,6 +32,7 @@
     "lucide-react": ">=0.554.0",
     "motion": ">=12.23.24",
     "next": ">=15",
+    "pdfjs-dist": ">=6",
     "react": ">=19",
     "react-dom": ">=19",
     "streamdown": ">=1.5.1",
@@ -54,6 +56,9 @@
       "optional": true
     },
     "next": {
+      "optional": true
+    },
+    "pdfjs-dist": {
       "optional": true
     },
     "react": {
