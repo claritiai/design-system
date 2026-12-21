@@ -77,8 +77,15 @@ function Page({ doc, n, width, height, cited }: { doc: PDFDocumentProxy; n: numb
   );
 }
 
-/** `page` is the PDF page to open at (null: the start); a change of `at` goes back to it. */
-export function PdfView({ file, page, at = 0 }: { file: PdfFile; page: number | null; at?: number }) {
+type Shown = { file: PdfFile; page: number | null; at?: number };
+
+/** `page` is the PDF page to open at (null: the start); a change of `at` goes back to it. Another file starts afresh, so
+ *  no page of the one before it shows under its title. */
+export function PdfView(props: Shown) {
+  return <Viewer key={props.file.url} {...props} />;
+}
+
+function Viewer({ file, page, at = 0 }: Shown) {
   const pdf = usePdf(file.url);
   const scroller = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);

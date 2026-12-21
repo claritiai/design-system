@@ -23,6 +23,7 @@ PAGES = [
     ("6", {"spreads": "4"}, 5),
     ("07", {"printed": {"7": 2, "9": 3}}, 2),
     ("8", {"printed": {"7": 2, "9": 3}}, None),
+    ("constructor", {"printed": {"7": 2}}, None),
 ]
 
 

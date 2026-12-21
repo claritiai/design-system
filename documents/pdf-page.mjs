@@ -3,7 +3,7 @@
 
 /** The page of the PDF that a printed page number is on; null for a number the PDF does not print. */
 export function pdfPage(printed, rule) {
-  if (rule.printed) return rule.printed[printed.trim()] ?? Object.entries(rule.printed).find(([k]) => /^\d+$/.test(k) && Number(k) === Number(printed))?.[1] ?? null;
+  if (rule.printed) return (Object.hasOwn(rule.printed, printed.trim()) ? rule.printed[printed.trim()] : null) ?? Object.entries(rule.printed).find(([k]) => /^\d+$/.test(k) && Number(k) === Number(printed))?.[1] ?? null;
   const parse = (s) => /^(?:(\d+)-)?(\d+)$/.exec(s.trim());
   const first = parse(rule.first ?? '1');
   let at = parse(printed);
