@@ -1,7 +1,7 @@
 'use client';
 // What can be done with what is selected in a 3D view, in a small card beside it that follows it as the view turns, so it
 // is seen where the person looks: its name and one line about it, the choices about it as full buttons ("In · Out",
-// "This one: …", "All 3: …", the one it has now filled), then its document as a filled icon (a calculation sheet: its
+// "This one: …", "All 3: …", the one it has now filled; their words whole, on two rows where one has no room), then its document as a filled icon (a calculation sheet: its
 // words on hover), Detail (the unit it is part of, looked at closely), Hide, Zoom to, Details and a cross that clears
 // the selection. `labelled` puts the unit first, as the filled button ("Open detail"), and says the document in words. The card is see-through, so what is near the selection still shows behind it; under the pointer or
 // while it holds the focus it turns solid to be read and used. It goes right of the selection, else left of it, under it or over it, clear of the view's edges and its toolbar;
@@ -34,6 +34,8 @@ export function placeCard(a: ViewerRect | null, w: number, h: number, W0: number
   return corner;
 }
 
+/** A choice's buttons, each as wide as its words, the row filled; those that do not fit go on the next row, so every
+ *  answer is read whole (four long answers: two rows of two). Cut only where one is wider than the card. */
 function CardChoice({ c }: { c: SelectionChoice }) {
   const id = useId();
   return (
@@ -44,7 +46,7 @@ function CardChoice({ c }: { c: SelectionChoice }) {
           const on = c.value === x.value;
           return (
             <button key={x.value} type="button" role="radio" aria-checked={on} title={x.label} onClick={() => c.onChange(x.value)}
-              className={cn(buttonVariants({ variant: on ? 'default' : 'outline', size: 'xs' }), 'min-w-14 flex-1 basis-0 px-2.5 text-[12.5px]')}>
+              className={cn(buttonVariants({ variant: on ? 'default' : 'outline', size: 'xs' }), 'min-w-14 max-w-full flex-auto px-2.5 text-[12.5px]')}>
               <span className="truncate">{x.label}{on && c.mixed ? '*' : ''}</span>
             </button>
           );
