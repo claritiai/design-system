@@ -31,9 +31,9 @@ export function PathBar({ homeHref, homeLabel = 'Home', product, title, path = [
   return (
     // z-40: what drops from the bar stays over a pane that covers the page on a narrow screen (z-30)
     <header className={cn('relative z-40 flex h-12 shrink-0 items-center gap-1 border-b border-border bg-card px-2.5', className)}>
-      {title ? <span className="flex shrink-0 items-center gap-2 px-1.5 text-[15px] font-semibold text-foreground">{product ? <Mark /> : null}{title}</span>
+      {title ? <span className="flex shrink-0 items-center gap-2 px-1.5 text-[15px] font-semibold text-foreground">{product ? <Mark /> : null}<span>{title}</span></span>
         : product ? (
-        <a href={homeHref} aria-label={homeLabel} title={homeLabel}
+        <a href={homeHref} aria-label={`${product}: ${homeLabel}`} title={homeLabel}
           className="flex h-8 shrink-0 items-center gap-2 rounded-control px-1.5 text-[15px] font-semibold text-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50">
           <Mark />
           <span className="max-sm:hidden">{product}</span>
@@ -44,7 +44,7 @@ export function PathBar({ homeHref, homeLabel = 'Home', product, title, path = [
           <LayoutGrid aria-hidden className="size-4" />
         </a>
       )}
-      {product && !title && path.length ? <span aria-hidden className="shrink-0 px-0.5 text-[13px] text-border">/</span> : null}
+      {product && !title && path.length ? <span aria-hidden className={cn('shrink-0 px-0.5 text-[13px] text-border', path.every(p => p.wide) && 'max-md:hidden')}>/</span> : null}
       {path.length ? (
         <nav aria-label="Where you are" className="flex min-w-0 items-center gap-0.5">
           {path.map((x, i) => (
