@@ -1,6 +1,6 @@
 {
   "name": "@clariti/design-system",
-  "version": "0.51.0",
+  "version": "0.51.1",
   "private": true,
   "description": "Clariti's colour palette, Tailwind theme, form controls, 3D palette, the shared 3D look (viewer-theme), plugin base, slides, printed reports (their look and the parts a report is laid out with), brand assets, the app shell (sidebar, top bar, chat frame, chat panel and chat parts), the design workspace (the viewer with its Parameters and Results pane, the parts those panes are built from and the SVG parts of a drawing in the viewer) and the document parts (a PDF opened at a page, and the links from values to their pages).",
   "license": "UNLICENSED",
