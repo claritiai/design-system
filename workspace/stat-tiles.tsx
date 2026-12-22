@@ -1,5 +1,5 @@
 // A result's few headline numbers, two to a line: what each is, then the number and its unit. One that needs a look is in
-// the warn roles, and can be pressed to show what it counts.
+// the warn roles, and can be pressed to show what it counts. A long name wraps, and the numbers of a line stay level.
 import type { ReactNode } from 'react';
 import { cn } from '../shell/cn';
 
@@ -9,10 +9,10 @@ export function StatTiles({ tiles, className }: { tiles: readonly StatTile[]; cl
   return (
     <div className={cn('grid grid-cols-2 gap-2', className)}>
       {tiles.map(t => {
-        const look = cn('flex min-w-0 flex-col rounded-control border px-3 py-2 text-left', t.warn ? 'border-status-warn-border bg-status-warn-bg' : 'border-border bg-background');
+        const look = cn('flex min-w-0 flex-col justify-between rounded-control border px-3 py-2 text-left', t.warn ? 'border-status-warn-border bg-status-warn-bg' : 'border-border bg-background');
         const inside = (
           <>
-            <span className="truncate text-[11.5px] text-muted-foreground">{t.label}</span>
+            <span className="text-[11.5px] text-muted-foreground [overflow-wrap:anywhere]">{t.label}</span>
             <span className={cn('truncate font-mono text-[15px] leading-6 tabular-nums', t.warn ? 'text-status-warn' : 'text-foreground')}>
               {t.value}{t.unit ? <span className="ml-1 text-[11.5px] text-muted-foreground">{t.unit}</span> : null}
             </span>
