@@ -16,8 +16,8 @@ export function Facts({ rows, lead, framed, className }: {
     <dl className={cn('m-0 flex flex-col divide-y divide-border/60 rounded-control border border-border bg-background px-3 py-0.5 text-[12.5px] leading-snug', className)}>
       {rows.map(([label, value], i) => (
         <div key={i} className="flex items-baseline justify-between gap-4 py-1.5">
-          <dt className="max-w-[55%] shrink-0 text-muted-foreground">{label}</dt>
-          <dd className="m-0 min-w-0 text-balance text-right tabular-nums text-foreground [overflow-wrap:anywhere]">{value}</dd>
+          <dt className="max-w-[55%] shrink-0 text-muted-foreground [overflow-wrap:anywhere]">{label}</dt>
+          <dd className={cn('m-0 min-w-0 text-balance text-right tabular-nums text-foreground [overflow-wrap:anywhere]', lead && i === 0 && 'text-[14px] font-semibold')}>{value}</dd>
         </div>
       ))}
     </dl>

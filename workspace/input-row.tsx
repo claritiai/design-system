@@ -9,14 +9,18 @@
 import { useId, type ReactNode } from 'react';
 import { MessageSquare, Pencil } from 'lucide-react';
 import { cn } from '../shell/cn';
+import { ASSUMED_FIELD, DefaultMark } from './default-mark';
 
 export type InputSourceKind = 'chat' | 'page' | 'default' | 'rule';
 
 const SOURCE_ICON = { chat: MessageSquare, page: Pencil } as const;
+/** What was said to the AI wears its accent; what a person set or a rule gives, full ink. A default has its own mark. */
+const SOURCE_TONE: Record<InputSourceKind, string> = { chat: 'text-ai-accent', page: 'text-foreground', rule: 'text-foreground', default: 'text-muted-foreground' };
 
 /**
- * Where a value came from, beside its label: said in chat (a speech mark), set on the page (a pencil), a default nobody
- * stated (a small open ring, its words in its hover where `children` is left out), or a standing rule (its words only).
+ * Where a value came from, beside its label: said in chat (a speech mark, in the AI's accent), set on the page (a pencil),
+ * a standing rule (its words only), or a default nobody stated (`DefaultMark`, the amber pill every Parameters panel
+ * marks one with; `children` after it).
  */
 export function InputSource({ kind, title, children, className }: {
   kind: InputSourceKind;
@@ -28,12 +32,9 @@ export function InputSource({ kind, title, children, className }: {
   const Icon = kind === 'chat' || kind === 'page' ? SOURCE_ICON[kind] : null;
   return (
     <span data-input-source={kind} title={title}
-      className={cn('inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] leading-[15px] text-muted-foreground', className)}>
+      className={cn('inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] leading-[15px]', SOURCE_TONE[kind], className)}>
       {Icon ? <Icon aria-hidden className="size-3 shrink-0" strokeWidth={1.7} /> : null}
-      {kind === 'default' ? (
-        <span aria-label={children ? undefined : title ?? 'default'} role={children ? undefined : 'img'}
-          className="inline-block size-[7px] shrink-0 rounded-full border-[1.2px] border-muted-foreground" />
-      ) : null}
+      {kind === 'default' ? <DefaultMark title={title} /> : null}
       {children}
     </span>
   );
@@ -49,10 +50,12 @@ function Note({ filled, children }: { filled?: boolean; children: ReactNode }) {
   );
 }
 
-export function InputRow({ label, source, changed, note, unit, children, className }: {
+export function InputRow({ label, source, assumed, changed, note, unit, children, className }: {
   label: string;
   /** Where the value came from (`InputSource`), or nothing where it follows the list's standing rules. */
   source?: ReactNode;
+  /** A default nobody stated: its field wears the amber of a value to review, as a Parameters row's does. */
+  assumed?: boolean;
   /** The value differs from what the design ran with: the app's words, with what it was ("Changed, not run · was 600"). */
   changed?: string;
   /** Anything else about the value, in a few words (where it differs on some units). */
@@ -72,7 +75,7 @@ export function InputRow({ label, source, changed, note, unit, children, classNa
         {changed ? <Note filled>{changed}</Note> : null}
         {note ? <Note>{note}</Note> : null}
       </div>
-      <div className="inline-flex max-w-[58%] shrink-0 items-center gap-1">
+      <div className={cn('inline-flex max-w-[58%] shrink-0 items-center gap-1', assumed && ASSUMED_FIELD)}>
         {children}
         {unit ? <span className="shrink-0 text-[12px] text-muted-foreground">{unit}</span> : null}
       </div>
