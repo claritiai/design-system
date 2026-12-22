@@ -11,15 +11,15 @@ import { MessageSquare, Pencil } from 'lucide-react';
 import { cn } from '../shell/cn';
 import { ASSUMED_FIELD, DefaultMark } from './default-mark';
 
-export type InputSourceKind = 'chat' | 'page' | 'default' | 'rule';
+export type InputSourceKind = 'chat' | 'page' | 'default' | 'rule' | 'calculated';
 
 const SOURCE_ICON = { chat: MessageSquare, page: Pencil } as const;
 /** What was said to the AI wears its accent; what a person set or a rule gives, full ink. A default has its own mark. */
-const SOURCE_TONE: Record<InputSourceKind, string> = { chat: 'text-ai-accent', page: 'text-foreground', rule: 'text-foreground', default: 'text-muted-foreground' };
+const SOURCE_TONE: Record<InputSourceKind, string> = { chat: 'text-ai-accent', page: 'text-foreground', rule: 'text-foreground', calculated: 'text-foreground', default: 'text-muted-foreground' };
 
 /**
  * Where a value came from, beside its label: said in chat (a speech mark, in the AI's accent), set on the page (a pencil),
- * a standing rule (its words only), or a default nobody stated (`DefaultMark`, the amber pill every Parameters panel
+ * a standing rule (its words only), chosen by a calculation (an ink dot), or a default nobody stated (`DefaultMark`, the amber pill every Parameters panel
  * marks one with; `children` after it).
  */
 export function InputSource({ kind, title, children, className }: {
@@ -34,6 +34,7 @@ export function InputSource({ kind, title, children, className }: {
     <span data-input-source={kind} title={title}
       className={cn('inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] leading-[15px]', SOURCE_TONE[kind], className)}>
       {Icon ? <Icon aria-hidden className="size-3 shrink-0" strokeWidth={1.7} /> : null}
+      {kind === 'calculated' ? <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-foreground" /> : null}
       {kind === 'default' ? <DefaultMark title={title} /> : null}
       {children}
     </span>
