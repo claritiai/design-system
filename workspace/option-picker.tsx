@@ -4,14 +4,15 @@
 // to stands under the card (`StatTiles`). The one shown is renamed in place with the pencil. With one design there is
 // nothing to open.
 import { ChevronDown } from 'lucide-react';
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cn } from '../shell/cn';
 import { NameEdit } from './name-edit';
 
 export type PickerOption = { key: string; name: string;
   /** One quiet line: who made it and when. */
   sub?: ReactNode;
-  /** What it amounts to ("1,415 kg of steel"). */
+  /** What it amounts to ("1,415 kg of steel · 312 m of support"): said whole, on a second line where one is too short,
+   *  broken between its parts and never inside one. */
   totals?: ReactNode;
   /** It needs a look before it is used: a word or two, in amber. */
   flag?: ReactNode };
@@ -42,7 +43,13 @@ export function OptionPicker({ options, value, onPick, onRename, none = 'None sh
   };
   const lines = (o: PickerOption, listed: boolean) => (
     <>
-      {listed && o.totals ? <span className="block truncate text-[12px] leading-snug tabular-nums text-foreground/80">{o.totals}</span> : null}
+      {listed && o.totals ? (
+        <span className="block text-[12px] leading-snug tabular-nums text-foreground/80">
+          {typeof o.totals !== 'string' ? o.totals : o.totals.split(' · ').map((part, i, all) => (
+            <Fragment key={i}><span className="inline-block max-w-full truncate align-bottom">{part}{i < all.length - 1 ? ' ·' : ''}</span>{' '}</Fragment>
+          ))}
+        </span>
+      ) : null}
       {o.sub || o.flag ? (
         <span className="block truncate text-[11.5px] leading-snug text-muted-foreground">
           {o.flag ? <span className="font-medium text-status-warn">{o.flag}{o.sub ? ' · ' : ''}</span> : null}{o.sub}
